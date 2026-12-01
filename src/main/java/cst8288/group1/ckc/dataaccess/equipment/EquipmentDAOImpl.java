@@ -22,8 +22,8 @@ public class EquipmentDAOImpl implements EquipmentDAO {
      * Creates an equipment record.
      *
      * @param equipment the equipment to create
+     * @return the id of the created equipment
      * @throws DaoException if the record cannot be created
-     * @return equipmentid
      */
     @Override
     public int createEquipment(EquipmentDTO equipment) throws DaoException {
@@ -60,7 +60,8 @@ public class EquipmentDAOImpl implements EquipmentDAO {
     /**
      * Updates the status of an equipment record.
      *
-     * @param equipment the equipment containing the id and new status
+     * @param equipmentId the id of the equipment to update
+     * @param status the new equipment status
      * @throws DaoException if the status cannot be updated
      */
     @Override
