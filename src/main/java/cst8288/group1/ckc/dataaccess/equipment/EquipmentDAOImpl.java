@@ -6,6 +6,7 @@ package cst8288.group1.ckc.dataaccess.equipment;
 
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.DataSource;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import java.sql.*;
@@ -60,21 +61,43 @@ public class EquipmentDAOImpl implements EquipmentDAO {
      */
     @Override
     public List<EquipmentDTO> getAllEquipment() throws DaoException {
-        // TODO: Retrieve equipment from the database.
-        return new ArrayList<>();
+        String sql = "SELECT * FROM equipment ORDER BY equipment_id";
+        List<EquipmentDTO> equipment = new ArrayList<>();
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql);
+                 ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    equipment.add(mapRow(rows));
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("getAllEquipment failed", e);
+        }
+        return equipment;
     }
 
     /**
      * Returns an equipment record by its id.
      *
      * @param equipmentId the equipment id
-     * @return the matching equipment
+     * @return the matching equipment, or {@code null} if none is found
      * @throws DaoException if the equipment record cannot be retrieved
      */
     @Override
     public EquipmentDTO getEquipmentById(int equipmentId) throws DaoException {
-        // TODO: Retrieve the equipment from the database.
-        return null;
+        String sql = "SELECT * FROM equipment WHERE equipment_id = ?";
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setInt(1, equipmentId);
+                try (ResultSet rows = statement.executeQuery()) {
+                    return rows.next() ? mapRow(rows) : null;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("getEquipmentById failed", e);
+        }
     }
 
     /**
@@ -82,23 +105,62 @@ public class EquipmentDAOImpl implements EquipmentDAO {
      *
      * @param equipmentId the id of the equipment to update
      * @param status the new equipment status
-     * @throws DaoException if the status cannot be updated
+     * @throws DaoException if the status cannot be updated or the equipment does not exist
      */
     @Override
     public void updateStatus(int equipmentId, EquipmentStatus status) throws DaoException {
-        // TODO: Update the status in the database.
-        // get the id and status, confirm valid, update the status
+        String sql = "UPDATE equipment SET status = ? WHERE equipment_id = ?";
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, status.name());
+                statement.setInt(2, equipmentId);
+                if (statement.executeUpdate() == 0) {
+                    throw new DaoException("updateStatus failed: no equipment with id " + equipmentId);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("updateStatus failed", e);
+        }
     }
 
     /**
-     * Marks an equipment record as serviced.
+     * Records the time an equipment record was serviced.
      *
      * @param id the id of the equipment to mark as serviced
      * @param serviceTime the date and time of the service
-     * @throws DaoException if the equipment cannot be marked as serviced
+     * @throws DaoException if the service time cannot be recorded or the equipment does not exist
      */
     @Override
     public void markServiced(int id, LocalDateTime serviceTime) throws DaoException {
-        // TODO: Record the service in the database.
+        String sql = "UPDATE equipment SET last_maintenance_at = ? WHERE equipment_id = ?";
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setObject(1, serviceTime);
+                statement.setInt(2, id);
+                if (statement.executeUpdate() == 0) {
+                    throw new DaoException("markServiced failed: no equipment with id " + id);
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("markServiced failed", e);
+        }
     }
+    /** Maps a database row to an equipment transfer object. */
+    private EquipmentDTO mapRow(ResultSet row) throws SQLException {
+        EquipmentDTO equipment = new EquipmentDTO();
+        equipment.setEquipmentId(row.getInt("equipment_id"));
+        equipment.setAssetTag(row.getString("asset_tag"));
+        equipment.setMake(row.getString("make"));
+        equipment.setModel(row.getString("model"));
+        equipment.setCategory(EquipmentCategory.valueOf(row.getString("category")));
+        equipment.setCreditRatePerHour(row.getBigDecimal("credit_rate_per_hour"));
+        equipment.setStatus(EquipmentStatus.valueOf(row.getString("status")));
+        equipment.setMaintenanceThresholdHours(row.getInt("maintenance_threshold_hours"));
+        equipment.setLastMaintenanceAt(row.getObject("last_maintenance_at", LocalDateTime.class));
+        equipment.setCreatedAt(row.getObject("created_at", LocalDateTime.class));
+        return equipment;
+    }
+
 }

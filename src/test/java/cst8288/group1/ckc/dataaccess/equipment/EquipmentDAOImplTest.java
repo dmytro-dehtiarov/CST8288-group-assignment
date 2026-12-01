@@ -11,12 +11,15 @@ import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.DataSource;
 import cst8288.group1.ckc.dataaccess.DatabaseTest;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** Database tests for creating equipment. */
@@ -55,6 +58,49 @@ class EquipmentDAOImplTest extends DatabaseTest {
         dao.createEquipment(equipment());
         DaoException error = assertThrows(DaoException.class, () -> dao.createEquipment(equipment()));
         assertTrue(error.getCause() instanceof SQLException);
+    }
+
+    @Test
+    void findsEquipmentAndMapsEveryField() throws DaoException, ValidationException {
+        EquipmentDAOImpl dao = new EquipmentDAOImpl();
+        assertTrue(dao.getAllEquipment().isEmpty());
+        assertNull(dao.getEquipmentById(999));
+        int id = dao.createEquipment(equipment());
+        EquipmentDTO found = dao.getEquipmentById(id);
+        assertEquals(id, found.getEquipmentId());
+        assertEquals("OVN-123", found.getAssetTag());
+        assertEquals("Rational", found.getMake());
+        assertEquals("iCombi", found.getModel());
+        assertEquals(EquipmentCategory.OVEN, found.getCategory());
+        assertEquals(new BigDecimal("12.50"), found.getCreditRatePerHour());
+        assertEquals(EquipmentStatus.AVAILABLE, found.getStatus());
+        assertEquals(500, found.getMaintenanceThresholdHours());
+        assertNull(found.getLastMaintenanceAt());
+        assertNotNull(found.getCreatedAt());
+        List<EquipmentDTO> all = dao.getAllEquipment();
+        assertEquals(1, all.size());
+        assertEquals(id, all.get(0).getEquipmentId());
+    }
+
+    @Test
+    void updatesStatusAndServiceTime() throws DaoException, ValidationException {
+        EquipmentDAOImpl dao = new EquipmentDAOImpl();
+        int id = dao.createEquipment(equipment());
+        LocalDateTime serviceTime = LocalDateTime.of(2026, 11, 30, 10, 15);
+        dao.updateStatus(id, EquipmentStatus.DOWN_FOR_MAINTENANCE);
+        dao.markServiced(id, serviceTime);
+        EquipmentDTO found = dao.getEquipmentById(id);
+        assertEquals(EquipmentStatus.DOWN_FOR_MAINTENANCE, found.getStatus());
+        assertEquals(serviceTime, found.getLastMaintenanceAt());
+        dao.updateStatus(id, EquipmentStatus.DOWN_FOR_MAINTENANCE);
+        dao.markServiced(id, serviceTime);
+    }
+
+    @Test
+    void updatesRejectUnknownEquipment() {
+        EquipmentDAOImpl dao = new EquipmentDAOImpl();
+        assertThrows(DaoException.class, () -> dao.updateStatus(999, EquipmentStatus.IN_USE));
+        assertThrows(DaoException.class, () -> dao.markServiced(999, LocalDateTime.now()));
     }
 
     private EquipmentDTO equipment() throws ValidationException {
