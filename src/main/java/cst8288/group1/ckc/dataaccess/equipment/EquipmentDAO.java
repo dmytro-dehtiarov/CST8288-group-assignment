@@ -5,6 +5,7 @@
 package cst8288.group1.ckc.dataaccess.equipment;
 
 import cst8288.group1.ckc.dataaccess.DaoException;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,8 +22,9 @@ public interface EquipmentDAO {
      *
      * @param equipment the equipment to create
      * @throws DaoException if the record cannot be created
+     * @return equipmentid
      */
-    public void createEquipment(EquipmentDTO equipment) throws DaoException;
+    public int createEquipment(EquipmentDTO equipment) throws DaoException;
     
     // getall
     /**
@@ -50,7 +52,7 @@ public interface EquipmentDAO {
      * @param equipment the equipment containing the id and new status
      * @throws DaoException if the status cannot be updated
      */
-    public void updateStatus(EquipmentDTO equipment) throws DaoException;
+    public void updateStatus(int equipmentId, EquipmentStatus status) throws DaoException;
     
     /**
      * Marks an equipment record as serviced.

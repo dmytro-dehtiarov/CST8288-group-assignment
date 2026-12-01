@@ -5,6 +5,7 @@
 package cst8288.group1.ckc.dataaccess.equipment;
 
 import cst8288.group1.ckc.dataaccess.DaoException;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -22,10 +23,13 @@ public class EquipmentDAOImpl implements EquipmentDAO {
      *
      * @param equipment the equipment to create
      * @throws DaoException if the record cannot be created
+     * @return equipmentid
      */
     @Override
-    public void createEquipment(EquipmentDTO equipment) throws DaoException {
+    public int createEquipment(EquipmentDTO equipment) throws DaoException {
         // TODO: Implement database insertion.
+        // returning equipment id, use Statement.GET_GENERATED_KEYS
+        return 0;
     }
 
     /**
@@ -60,8 +64,9 @@ public class EquipmentDAOImpl implements EquipmentDAO {
      * @throws DaoException if the status cannot be updated
      */
     @Override
-    public void updateStatus(EquipmentDTO equipment) throws DaoException {
+    public void updateStatus(int equipmentId, EquipmentStatus status) throws DaoException {
         // TODO: Update the status in the database.
+        // get the id and status, confirm valid, update the status
     }
 
     /**
