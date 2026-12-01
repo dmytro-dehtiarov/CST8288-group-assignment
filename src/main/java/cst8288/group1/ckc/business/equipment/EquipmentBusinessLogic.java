@@ -37,11 +37,15 @@ public class EquipmentBusinessLogic {
     }
     
     /**
-     * Registers a prepared equipment record. The intended implementation will
-     * call {@link EquipmentDAO#createEquipment(EquipmentDTO)}. This method
-     * currently does nothing.
+     * Builds an equipment record from registration details. Saving it through
+     * {@link EquipmentDAO#createEquipment(EquipmentDTO)} is not yet implemented.
      *
-     * @param equipment the equipment to register
+     * @param assetTag the equipment asset tag
+     * @param make the equipment make
+     * @param model the equipment model
+     * @param category the equipment category
+     * @param creditRatePerHour the hourly credit rate
+     * @param maintenanceThresholdHours the maintenance threshold in hours
      * @throws ValidationException if validation fails
      */
     public void registerEquipment(String assetTag, String make, String model, EquipmentCategory category, double creditRatePerHour, int maintenanceThresholdHours) throws ValidationException {
@@ -49,6 +53,14 @@ public class EquipmentBusinessLogic {
         // validate that equipment category is in the enum, if not throw the error
         
         // calls builder to build
+        EquipmentDTO equipment = new EquipmentDTO.Builder()
+                .assetTag(assetTag)
+                .make(make)
+                .model(model)
+                .category(category)
+                .creditRatePerHour(creditRatePerHour)
+                .maintenanceThresholdHours(maintenanceThresholdHours)
+                .build();
         
         // calls add method
         
