@@ -28,7 +28,7 @@ public interface UsageSessionDAO {
      * Updates a usage session record.
      *
      * @param session the usage session to update
-     * @throws DaoException if the session cannot be updated
+     * @throws DaoException if the session cannot be updated or does not exist
      */
     public void updateSession(UsageSessionDTO session) throws DaoException;
     
@@ -42,7 +42,7 @@ public interface UsageSessionDAO {
     
     
     /**
-     * Finds an active usage session for a user.
+     * Finds the active usage session with the lowest session id for a user.
      *
      * @param userId the user id
      * @return the active usage session for the user, or {@code null} if none is found

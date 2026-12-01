@@ -51,6 +51,14 @@ public class EquipmentBusinessLogic {
      */
     public void registerEquipment(String assetTag, String make, String model, EquipmentCategory category, double creditRatePerHour, int maintenanceThresholdHours) throws ValidationException, DaoException {
         
+        if (creditRatePerHour <= 0) {
+            throw new ValidationException("Credit rate per hour is less than or equal to 0.");
+        }
+        
+        if (maintenanceThresholdHours < 0) {
+            throw new ValidationException("Maintenance Threshold Hours less than 0.");
+        }
+        
         if (equipmentDAO.getEquipmentByAssetTag(assetTag) != null) {
             throw new ValidationException("Asset tag is already in use");
         }
