@@ -101,6 +101,29 @@ public class EquipmentDAOImpl implements EquipmentDAO {
     }
 
     /**
+     * Finds an equipment record by asset tag.
+     *
+     * @param assetTag the asset tag to find
+     * @return the matching equipment, or {@code null} if none is found
+     * @throws DaoException if the equipment record cannot be retrieved
+     */
+    @Override
+    public EquipmentDTO getEquipmentByAssetTag(String assetTag) throws DaoException {
+        String sql = "SELECT * FROM equipment WHERE asset_tag = ?";
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, assetTag);
+                try (ResultSet rows = statement.executeQuery()) {
+                    return rows.next() ? mapRow(rows) : null;
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("getEquipmentByAssetTag failed", e);
+        }
+    }
+
+    /**
      * Updates the status of an equipment record.
      *
      * @param equipmentId the id of the equipment to update

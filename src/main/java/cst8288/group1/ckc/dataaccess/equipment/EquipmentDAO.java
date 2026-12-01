@@ -45,6 +45,15 @@ public interface EquipmentDAO {
      */
     public EquipmentDTO getEquipmentById(int equipmentId) throws DaoException;
     
+    /**
+     * Finds an equipment record by asset tag.
+     *
+     * @param assetTag the asset tag to find
+     * @return the matching equipment, or {@code null} if none is found
+     * @throws DaoException if the equipment record cannot be retrieved
+     */
+    public EquipmentDTO getEquipmentByAssetTag(String assetTag) throws DaoException;
+
     // update status
     /**
      * Updates the status of an equipment record.

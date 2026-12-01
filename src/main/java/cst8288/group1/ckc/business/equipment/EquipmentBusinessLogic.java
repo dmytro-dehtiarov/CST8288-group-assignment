@@ -17,7 +17,7 @@ import java.util.List;
 
 /**
  * Coordinates equipment registration, usage sessions, and status reporting.
- * The business operations are currently placeholders and do not call the DAOs.
+ * Registration saves equipment; the other operations are currently placeholders.
  *
  * @author Andrew Caelan Roberge-Toll
  */
@@ -38,8 +38,7 @@ public class EquipmentBusinessLogic {
     }
     
     /**
-     * Builds an equipment record from registration details. Saving it through
-     * {@link EquipmentDAO#createEquipment(EquipmentDTO)} is not yet implemented.
+     * Registers equipment after checking that its asset tag is not already in use.
      *
      * @param assetTag the equipment asset tag
      * @param make the equipment make
@@ -47,14 +46,15 @@ public class EquipmentBusinessLogic {
      * @param category the equipment category
      * @param creditRatePerHour the hourly credit rate
      * @param maintenanceThresholdHours the maintenance threshold in hours
-     * @throws ValidationException if validation fails
-     * @throws DaoException if DAO error
+     * @throws ValidationException if the asset tag is already in use or a required field is missing
+     * @throws DaoException if the lookup or insert fails
      */
     public void registerEquipment(String assetTag, String make, String model, EquipmentCategory category, double creditRatePerHour, int maintenanceThresholdHours) throws ValidationException, DaoException {
         
-        // validate that equipment category is in the enum, if not throw the error
-        
-        
+        if (equipmentDAO.getEquipmentByAssetTag(assetTag) != null) {
+            throw new ValidationException("Asset tag is already in use");
+        }
+
         // calls builder to build
         EquipmentDTO equipment = new EquipmentDTO.Builder()
                 .assetTag(assetTag)

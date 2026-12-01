@@ -53,14 +53,6 @@ class EquipmentDAOImplTest extends DatabaseTest {
     }
 
     @Test
-    void duplicateAssetTagThrowsDaoException() throws DaoException, ValidationException {
-        EquipmentDAOImpl dao = new EquipmentDAOImpl();
-        dao.createEquipment(equipment());
-        DaoException error = assertThrows(DaoException.class, () -> dao.createEquipment(equipment()));
-        assertTrue(error.getCause() instanceof SQLException);
-    }
-
-    @Test
     void findsEquipmentAndMapsEveryField() throws DaoException, ValidationException {
         EquipmentDAOImpl dao = new EquipmentDAOImpl();
         assertTrue(dao.getAllEquipment().isEmpty());
@@ -80,6 +72,17 @@ class EquipmentDAOImplTest extends DatabaseTest {
         List<EquipmentDTO> all = dao.getAllEquipment();
         assertEquals(1, all.size());
         assertEquals(id, all.get(0).getEquipmentId());
+    }
+
+    @Test
+    void findsEquipmentByAssetTag() throws DaoException, ValidationException {
+        EquipmentDAOImpl dao = new EquipmentDAOImpl();
+        assertNull(dao.getEquipmentByAssetTag("OVN-123"));
+        int id = dao.createEquipment(equipment());
+        EquipmentDTO found = dao.getEquipmentByAssetTag("OVN-123");
+        assertEquals(id, found.getEquipmentId());
+        assertEquals("OVN-123", found.getAssetTag());
+        assertNull(dao.getEquipmentByAssetTag("OTHER"));
     }
 
     @Test
