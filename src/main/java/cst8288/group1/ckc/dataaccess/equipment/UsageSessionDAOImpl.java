@@ -21,10 +21,14 @@ public class UsageSessionDAOImpl implements UsageSessionDAO {
      *
      * @param session the usage session to insert
      * @throws DaoException if the session cannot be inserted
+     * @return sessionid
      */
     @Override
-    public void insertSession(UsageSessionDTO session) throws DaoException {
+    public int insertSession(UsageSessionDTO session) throws DaoException {
         // TODO: Insert the session into the database.
+        // getting the sessionid back from the db
+        // use Statement.RETURN_GENERATED_KEYS
+        return 0;
     }
 
     /**

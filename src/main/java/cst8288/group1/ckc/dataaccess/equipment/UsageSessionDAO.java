@@ -21,7 +21,7 @@ public interface UsageSessionDAO {
      * @param session the usage session to insert
      * @throws DaoException if the session cannot be inserted
      */
-    public void insertSession(UsageSessionDTO session) throws DaoException;
+    public int insertSession(UsageSessionDTO session) throws DaoException;
     
     /**
      * Updates a usage session record.
