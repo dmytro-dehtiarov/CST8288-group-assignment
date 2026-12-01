@@ -4,6 +4,7 @@
  */
 package cst8288.group1.ckc.transferobjects.equipment;
 
+import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import java.io.Serializable;
@@ -220,8 +221,8 @@ public class EquipmentDTO implements Serializable {
         private String make;
         private String model;
         private EquipmentCategory category;
-        private double creditRatePerHour;
-        private int maintenanceThresholdHours;
+        private Double creditRatePerHour;
+        private Integer maintenanceThresholdHours;
 
         /** @param assetTag the equipment asset tag
          * @return this builder
@@ -275,8 +276,28 @@ public class EquipmentDTO implements Serializable {
          * Creates a new equipment transfer object with the supplied registration details.
          *
          * @return the new equipment transfer object
+         * @throws ValidationException if a required registration field is missing
          */
-        public EquipmentDTO build() {
+        public EquipmentDTO build() throws ValidationException {
+            if (assetTag == null || assetTag.isBlank()) {
+                throw new ValidationException("Asset tag is required");
+            }
+            if (make == null || make.isBlank()) {
+                throw new ValidationException("Make is required");
+            }
+            if (model == null || model.isBlank()) {
+                throw new ValidationException("Model is required");
+            }
+            if (category == null) {
+                throw new ValidationException("Category is required");
+            }
+            if (creditRatePerHour == null) {
+                throw new ValidationException("Credit rate per hour is required");
+            }
+            if (maintenanceThresholdHours == null) {
+                throw new ValidationException("Maintenance threshold hours is required");
+            }
+
             EquipmentDTO equipment = new EquipmentDTO();
             equipment.setAssetTag(assetTag);
             equipment.setMake(make);
