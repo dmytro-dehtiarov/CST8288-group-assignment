@@ -7,6 +7,7 @@ package cst8288.group1.ckc.business.equipment;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAO;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
@@ -43,7 +44,15 @@ public class EquipmentBusinessLogic {
      * @param equipment the equipment to register
      * @throws ValidationException if validation fails
      */
-    public void registerEquipment(EquipmentDTO equipment) throws ValidationException {
+    public void registerEquipment(String assetTag, String make, String model, EquipmentCategory category, double creditRatePerHour, int maintenanceThresholdHours) throws ValidationException {
+        
+        // validate that equipment category is in the enum, if not throw the error
+        
+        // calls builder to build
+        
+        // calls add method
+        
+        //redirect to 
     }
     
     /**
