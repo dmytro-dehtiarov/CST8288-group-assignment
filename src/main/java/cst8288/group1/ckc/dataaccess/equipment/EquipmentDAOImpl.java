@@ -5,8 +5,10 @@
 package cst8288.group1.ckc.dataaccess.equipment;
 
 import cst8288.group1.ckc.dataaccess.DaoException;
+import cst8288.group1.ckc.dataaccess.DataSource;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
+import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,11 +29,29 @@ public class EquipmentDAOImpl implements EquipmentDAO {
      */
     @Override
     public int createEquipment(EquipmentDTO equipment) throws DaoException {
-        // TODO: Implement database insertion.
-        // returning equipment id, use Statement.GET_GENERATED_KEYS
-        return 0;
+        String sql = "INSERT INTO equipment (asset_tag, make, model, category, "
+                + "credit_rate_per_hour, maintenance_threshold_hours) VALUES (?, ?, ?, ?, ?, ?)";
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                statement.setString(1, equipment.getAssetTag());
+                statement.setString(2, equipment.getMake());
+                statement.setString(3, equipment.getModel());
+                statement.setString(4, equipment.getCategory().name());
+                statement.setBigDecimal(5, equipment.getCreditRatePerHour());
+                statement.setInt(6, equipment.getMaintenanceThresholdHours());
+                statement.executeUpdate();
+                try (ResultSet keys = statement.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        return keys.getInt(1);
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("createEquipment failed", e);
+        }
+        throw new DaoException("createEquipment failed: no equipment id was generated");
     }
-
     /**
      * Returns the equipment records.
      *
