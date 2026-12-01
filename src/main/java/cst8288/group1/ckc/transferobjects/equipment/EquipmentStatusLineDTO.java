@@ -14,9 +14,9 @@ import java.util.List;
  * @author Andrew Caelan Roberge-Toll
  */
 public class EquipmentStatusLineDTO implements Serializable {
-    EquipmentDTO equipment;
-    String currentUserName;
-    long elapsedMinutes;
+    private EquipmentDTO equipment;
+    private String currentUserName;
+    private long elapsedMinutes;
     
     // needs to be changed to consumable once implemented
     List<String> consumablesUsed;
