@@ -4,6 +4,9 @@
  */
 package cst8288.group1.ckc.business.maintenance;
 
+import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentRecord;
+
 
 /**
  *
@@ -11,10 +14,6 @@ package cst8288.group1.ckc.business.maintenance;
  */
 public interface DiagnosticsSource {
     
-    public int getHoursOfUse();
-    
-    public boolean hasFault();
-    
-    public String getFaultDescription();
+    public EquipmentRecord getStatus(EquipmentCategory category);
     
 }
