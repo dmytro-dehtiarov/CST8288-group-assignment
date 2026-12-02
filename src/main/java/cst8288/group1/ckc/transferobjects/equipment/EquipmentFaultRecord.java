@@ -8,6 +8,6 @@ package cst8288.group1.ckc.transferobjects.equipment;
  *
  * @author caela
  */
-public record EquipmentRecord (boolean hasFault, String faultDescription){
+public record EquipmentFaultRecord (boolean hasFault, String faultDescription){
     
 }

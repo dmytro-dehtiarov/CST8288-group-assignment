@@ -5,7 +5,7 @@
 package cst8288.group1.ckc.business.maintenance;
 
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
-import cst8288.group1.ckc.transferobjects.equipment.EquipmentRecord;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentFaultRecord;
 
 
 /**
@@ -14,6 +14,6 @@ import cst8288.group1.ckc.transferobjects.equipment.EquipmentRecord;
  */
 public interface DiagnosticsSource {
     
-    public EquipmentRecord getStatus(EquipmentCategory category);
+    public EquipmentFaultRecord getStatus();
     
 }
