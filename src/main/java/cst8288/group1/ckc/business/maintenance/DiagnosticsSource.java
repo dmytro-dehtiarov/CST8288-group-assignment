@@ -15,6 +15,6 @@ public interface DiagnosticsSource {
     
     public boolean hasFault();
     
-    public boolean getFaultDescription();
+    public String getFaultDescription();
     
 }
