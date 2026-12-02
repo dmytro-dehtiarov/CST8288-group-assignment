@@ -4,16 +4,21 @@
  */
 package cst8288.group1.ckc.business.maintenance;
 
-import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentFaultRecord;
 
 
 /**
+ * Provides equipment diagnostic readings in the application's format.
  *
  * @author caela
  */
 public interface DiagnosticsSource {
     
+    /**
+     * Reads the equipment's diagnostic status.
+     *
+     * @return the fault status and its description, if any
+     */
     public EquipmentFaultRecord getStatus();
     
 }

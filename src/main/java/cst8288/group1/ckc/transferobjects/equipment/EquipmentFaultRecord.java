@@ -5,7 +5,10 @@
 package cst8288.group1.ckc.transferobjects.equipment;
 
 /**
+ * Carries an equipment diagnostic result.
  *
+ * @param hasFault whether a fault was detected
+ * @param faultDescription a description of the fault, or {@code null} if none was detected
  * @author caela
  */
 public record EquipmentFaultRecord (boolean hasFault, String faultDescription){

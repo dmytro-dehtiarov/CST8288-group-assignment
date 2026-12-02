@@ -7,6 +7,7 @@ package cst8288.group1.ckc.business.equipment;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 
 /**
+ * Simulates a vendor sensor by choosing a fault status when it is created.
  *
  * @author caela
  */
@@ -17,17 +18,31 @@ public class EquipmentVendor {
     
     private static final double FAULT_PROBABILITY = 0.1;
     
+    /**
+     * Creates a sensor with a 10% chance of reporting a fault. The chosen code
+     * stays the same for this sensor instance.
+     *
+     * @param category the equipment category used to describe a fault
+     */
     public EquipmentVendor(EquipmentCategory category) {
         this.category = category;
         this.faultCode = Math.random() < FAULT_PROBABILITY ? 1 : 0;
     }
     
-    // get fault code
+    /**
+     * Returns the simulated vendor fault code.
+     *
+     * @return 0 if there is no fault, or 1 if there is a fault
+     */
     public int getFaultCode() {
         return this.faultCode;
     }
     
-    // fault description
+    /**
+     * Returns a description based on the equipment category when a fault exists.
+     *
+     * @return the fault description, or {@code null} if there is no fault
+     */
     public String getFaultDescription() {
         String faultDescription = null;
         
