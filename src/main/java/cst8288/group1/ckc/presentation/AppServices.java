@@ -49,7 +49,7 @@ public final class AppServices {
 
     /** Maintenance tasks and alerts service. */
     public static final MaintenanceBusinessLogic MAINTENANCE =
-            new MaintenanceBusinessLogic(new MaintenanceTaskDaoImpl(), ALERT_DAO);
+            new MaintenanceBusinessLogic(new MaintenanceTaskDaoImpl(), ALERT_DAO, new EquipmentDAOImpl(), LEDGER);
 
     /** Observer subject that raises maintenance alerts. */
     public static final MaintenanceMonitor MONITOR = new MaintenanceMonitor();
@@ -57,7 +57,7 @@ public final class AppServices {
     static {
         // Registers the observers once, before any request can reach the monitor
         MONITOR.addObserver(new MaintenanceAlertLog(ALERT_DAO));
-        MONITOR.addObserver(new EquipmentStatusUpdater());
+        MONITOR.addObserver(new EquipmentStatusUpdater(new EquipmentDAOImpl()));
     }
 
     /** Equipment service. */
