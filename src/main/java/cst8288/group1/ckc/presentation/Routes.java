@@ -1,5 +1,8 @@
 package cst8288.group1.ckc.presentation;
 
+import cst8288.group1.ckc.presentation.ledger.LedgerActions;
+import cst8288.group1.ckc.presentation.training.TrainingActions;
+
 import java.util.HashMap;
 import java.util.Map;
 
@@ -20,7 +23,10 @@ public final class Routes {
         // ---- user
         // ---- inventory
         // ---- ledger
+        add("GET", "/ledger/statement", LedgerActions::statement);
         // ---- training
+        add("GET", "/training/new", TrainingActions::newSessionForm);
+        add("POST", "/training/schedule", TrainingActions::schedule);
         // ---- equipment
         // ---- maintenance
     }

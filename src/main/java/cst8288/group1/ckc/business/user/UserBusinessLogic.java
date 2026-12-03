@@ -18,11 +18,8 @@ import java.util.Optional;
  */
 public class UserBusinessLogic {
 
-    /**
-     * Default constructor for {@code UserBusinessLogic}.
-     */
-    public UserBusinessLogic() {
-    }
+    private final UserDao userDao;
+    private final UserFactory userFactory;
 
     /**
      * Constructs {@code UserBusinessLogic} with explicit dependencies.
@@ -31,7 +28,8 @@ public class UserBusinessLogic {
      * @param userFactory factory for creating user instances
      */
     public UserBusinessLogic(UserDao userDao, UserFactory userFactory) {
-        throw new UnsupportedOperationException("UserBusinessLogic constructor is not yet implemented");
+        this.userDao = userDao;
+        this.userFactory = userFactory;
     }
 
     /**
