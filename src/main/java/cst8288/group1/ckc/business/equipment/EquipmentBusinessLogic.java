@@ -5,17 +5,23 @@
 package cst8288.group1.ckc.business.equipment;
 
 import cst8288.group1.ckc.business.ValidationException;
+import cst8288.group1.ckc.business.ledger.LedgerBusinessLogic;
+import cst8288.group1.ckc.business.maintenance.MaintenanceMonitor;
+import cst8288.group1.ckc.business.training.TrainingBusinessLogic;
+import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAO;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Coordinates equipment registration, usage sessions, and status reporting.
- * The business operations are currently placeholders and do not call the DAOs.
+ * Registration saves equipment; the other operations are currently placeholders.
  *
  * @author Andrew Caelan Roberge-Toll
  */
@@ -23,6 +29,9 @@ public class EquipmentBusinessLogic {
     
     private final EquipmentDAO equipmentDAO;
     private final UsageSessionDAO usageSessionDAO;
+    private final LedgerBusinessLogic ledgerLogic;
+    private final TrainingBusinessLogic trainingLogic;
+    private final MaintenanceMonitor maintenanceMonitor;
     
     /**
      * Creates business logic using the supplied equipment and session DAOs.
@@ -30,20 +39,70 @@ public class EquipmentBusinessLogic {
      * @param equipmentDAO the equipment data access object
      * @param usageSessionDAO the usage session data access object
      */
-    public EquipmentBusinessLogic(EquipmentDAO equipmentDAO, UsageSessionDAO usageSessionDAO) {
+    public EquipmentBusinessLogic(EquipmentDAO equipmentDAO, UsageSessionDAO usageSessionDAO, LedgerBusinessLogic ledgerLogic, TrainingBusinessLogic trainingLogic, MaintenanceMonitor maintenanceMonitor) {
         this.equipmentDAO = equipmentDAO;
         this.usageSessionDAO = usageSessionDAO;
+        this.ledgerLogic = ledgerLogic;
+        this.trainingLogic = trainingLogic;
+        this.maintenanceMonitor = maintenanceMonitor;
     }
     
     /**
-     * Registers a prepared equipment record. The intended implementation will
-     * call {@link EquipmentDAO#createEquipment(EquipmentDTO)}. This method
-     * currently does nothing.
+     * Registers equipment after checking that its asset tag is not already in use.
      *
-     * @param equipment the equipment to register
-     * @throws ValidationException if validation fails
+     * @param assetTag the equipment asset tag
+     * @param make the equipment make
+     * @param model the equipment model
+     * @param category the equipment category
+     * @param creditRatePerHour the hourly credit rate
+     * @param maintenanceThresholdHours the maintenance threshold in hours
+     * @throws ValidationException if the asset tag is already in use or a required field is missing
+     * @throws DaoException if the lookup or insert fails
      */
-    public void registerEquipment(EquipmentDTO equipment) throws ValidationException {
+    public void registerEquipment(String assetTag, String make, String model, EquipmentCategory category, BigDecimal creditRatePerHour, int maintenanceThresholdHours) throws ValidationException, DaoException {
+        
+        if (assetTag == null || assetTag.isBlank()) {
+                throw new ValidationException("Asset tag is required");
+        }
+        
+        if (make == null || make.isBlank()) {
+            throw new ValidationException("Make is required");
+        }
+        if (model == null || model.isBlank()) {
+            throw new ValidationException("Model is required");
+        }
+        if (category == null) {
+            throw new ValidationException("Category is required");
+        }
+        if (creditRatePerHour == null) {
+            throw new ValidationException("Credit rate per hour is required");
+        }
+        if (maintenanceThresholdHours <= 0) {
+            throw new ValidationException("Maintenance Threshold Hours must be greater than 0.");
+        }
+        
+        if (creditRatePerHour.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ValidationException("Credit rate per hour is less than or equal to 0.");
+        }
+        
+        if (equipmentDAO.getEquipmentByAssetTag(assetTag) != null) {
+            throw new ValidationException("Asset tag is already in use");
+        }
+
+        // calls builder to build
+        EquipmentDTO equipment = new EquipmentDTO.Builder()
+                .assetTag(assetTag)
+                .make(make)
+                .model(model)
+                .category(category)
+                .creditRatePerHour(creditRatePerHour)
+                .maintenanceThresholdHours(maintenanceThresholdHours)
+                .build();
+        
+        // calls add method
+        equipmentDAO.createEquipment(equipment);
+        
+        //redirect to 
     }
     
     /**

@@ -4,6 +4,7 @@
  */
 package cst8288.group1.ckc.transferobjects.equipment;
 
+import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import java.io.Serializable;
@@ -213,7 +214,79 @@ public class EquipmentDTO implements Serializable {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
-    
-    
-    
+
+    /** Builds an equipment transfer object from registration details. */
+    public static class Builder {
+        private String assetTag;
+        private String make;
+        private String model;
+        private EquipmentCategory category;
+        private BigDecimal creditRatePerHour;
+        private Integer maintenanceThresholdHours;
+
+        /** @param assetTag the equipment asset tag
+         * @return this builder
+         */
+        public Builder assetTag(String assetTag) {
+            this.assetTag = assetTag;
+            return this;
+        }
+
+        /** @param make the equipment make
+         * @return this builder
+         */
+        public Builder make(String make) {
+            this.make = make;
+            return this;
+        }
+
+        /** @param model the equipment model
+         * @return this builder
+         */
+        public Builder model(String model) {
+            this.model = model;
+            return this;
+        }
+
+        /** @param category the equipment category
+         * @return this builder
+         */
+        public Builder category(EquipmentCategory category) {
+            this.category = category;
+            return this;
+        }
+
+        /** @param creditRatePerHour the hourly credit rate
+         * @return this builder
+         */
+        public Builder creditRatePerHour(BigDecimal creditRatePerHour) {
+            this.creditRatePerHour = creditRatePerHour;
+            return this;
+        }
+
+        /** @param maintenanceThresholdHours the maintenance threshold in hours
+         * @return this builder
+         */
+        public Builder maintenanceThresholdHours(int maintenanceThresholdHours) {
+            this.maintenanceThresholdHours = maintenanceThresholdHours;
+            return this;
+        }
+
+        /**
+         * Creates a new equipment transfer object with the supplied registration details.
+         *
+         * @return the new equipment transfer object
+         */
+        public EquipmentDTO build() {
+
+            EquipmentDTO equipment = new EquipmentDTO();
+            equipment.setAssetTag(assetTag);
+            equipment.setMake(make);
+            equipment.setModel(model);
+            equipment.setCategory(category);
+            equipment.setCreditRatePerHour(creditRatePerHour);
+            equipment.setMaintenanceThresholdHours(maintenanceThresholdHours);
+            return equipment;
+        }
+    }
 }
