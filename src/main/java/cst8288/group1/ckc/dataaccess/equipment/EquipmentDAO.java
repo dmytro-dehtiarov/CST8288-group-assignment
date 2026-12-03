@@ -40,27 +40,36 @@ public interface EquipmentDAO {
      * Returns an equipment record by its id.
      *
      * @param equipmentId the equipment id
-     * @return the matching equipment
+     * @return the matching equipment, or {@code null} if none is found
      * @throws DaoException if the equipment record cannot be retrieved
      */
     public EquipmentDTO getEquipmentById(int equipmentId) throws DaoException;
     
+    /**
+     * Finds an equipment record by asset tag.
+     *
+     * @param assetTag the asset tag to find
+     * @return the matching equipment, or {@code null} if none is found
+     * @throws DaoException if the equipment record cannot be retrieved
+     */
+    public EquipmentDTO getEquipmentByAssetTag(String assetTag) throws DaoException;
+
     // update status
     /**
      * Updates the status of an equipment record.
      *
      * @param equipmentId the id of the equipment to update
      * @param status the new equipment status
-     * @throws DaoException if the status cannot be updated
+     * @throws DaoException if the status cannot be updated or the equipment does not exist
      */
     public void updateStatus(int equipmentId, EquipmentStatus status) throws DaoException;
     
     /**
-     * Marks an equipment record as serviced.
+     * Records the time an equipment record was serviced.
      *
      * @param id the id of the equipment to mark as serviced
      * @param serviceTime the date and time of the service
-     * @throws DaoException if the equipment cannot be marked as serviced
+     * @throws DaoException if the service time cannot be recorded or the equipment does not exist
      */
     public void markServiced(int id, LocalDateTime serviceTime) throws DaoException;
     
