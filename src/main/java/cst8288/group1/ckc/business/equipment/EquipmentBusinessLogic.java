@@ -15,19 +15,22 @@ import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAO;
 import cst8288.group1.ckc.transferobjects.enums.AlertReason;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
+import cst8288.group1.ckc.transferobjects.enums.TransactionSource;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentFaultRecord;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
 import cst8288.group1.ckc.transferobjects.maintenance.MaintenanceAlert;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Coordinates equipment registration, usage sessions, and status reporting.
- * Registration and check-in save records; other operations are currently placeholders.
+ * Registration, check-in and check-out save records; status reporting is a placeholder.
  *
  * @author Andrew Caelan Roberge-Toll
  */
@@ -186,17 +189,64 @@ public class EquipmentBusinessLogic {
     }
     
     /**
-     * Closes an existing usage session. The intended implementation will set
-     * its checkout time and call {@link UsageSessionDAO#updateSession(UsageSessionDTO)}.
-     * This method currently does nothing.
+     * Closes the user's active session, checks maintenance and records the usage charge.
+     * A diagnostic fault leaves the equipment down for maintenance; a wear warning alone
+     * permits it to become available. Usage minutes can include fractions of a minute.
      *
      * @param userId the id of the user who owns the session
      * @param sessionId the id of the usage session to close
-     * @throws ValidationException if validation fails
+     * @throws ValidationException if the session is not active for the user, its equipment
+     *     does not exist, its start time is invalid, or ledger validation fails
+     * @throws DaoException if session, equipment, maintenance or ledger access fails
      */
-    public void checkOut(int userId, int sessionId) throws ValidationException {
-        // check that the userId exists and that the sessionId exists and belongs to that user
-    };
+    public void checkOut(int userId, int sessionId) throws ValidationException, DaoException {
+        // Find an active session belonging to this user.
+        UsageSessionDTO session = usageSessionDAO.findActiveSessionByUserId(userId).stream()
+                .filter(active -> active.getSessionId() == sessionId)
+                .findFirst()
+                .orElseThrow(() -> new ValidationException("Active session not found for this user."));
+        int equipmentId = session.getEquipmentId();
+        EquipmentDTO equipment = equipmentDAO.getEquipmentById(equipmentId);
+        if (equipment == null) {
+            throw new ValidationException("Equipment does not exist in the system.");
+        }
+
+        // Record one checkout time and use the same duration for the ledger.
+        LocalDateTime now = LocalDateTime.now();
+        if (session.getCheckInAt() == null || !session.getCheckInAt().isBefore(now)) {
+            throw new ValidationException("Session start time must be before checkout.");
+        }
+        Duration duration = Duration.between(session.getCheckInAt(), now);
+        BigDecimal minutes = BigDecimal.valueOf(duration.getSeconds())
+                .add(BigDecimal.valueOf(duration.getNano(), 9))
+                .divide(BigDecimal.valueOf(60), 12, RoundingMode.HALF_UP);
+        session.setCheckOutAt(now);
+        usageSessionDAO.updateSession(session);
+
+        // The completed session is now included in usage since the last service.
+        double hoursSinceService = usageSessionDAO.getUsageHoursSince(
+                equipmentId, equipment.getLastMaintenanceAt());
+        DiagnosticsSource sensor = new EquipmentAdapter(equipment.getCategory());
+        EquipmentFaultRecord reading = sensor.getStatus();
+        List<MaintenanceAlert> alerts = maintenanceMonitor.checkEquipment(
+                equipmentId, hoursSinceService, equipment.getMaintenanceThresholdHours(),
+                reading.hasFault() ? reading.faultDescription() : null);
+        boolean hasDiagnosticFault = alerts.stream()
+                .anyMatch(alert -> alert.getReason() == AlertReason.DIAGNOSTIC);
+
+        // Preserve maintenance status, including a fault reported while the session was active.
+        EquipmentDTO currentEquipment = equipmentDAO.getEquipmentById(equipmentId);
+        if (currentEquipment == null) {
+            throw new ValidationException("Equipment does not exist in the system.");
+        }
+        if (!hasDiagnosticFault && currentEquipment.getStatus() == EquipmentStatus.IN_USE) {
+            equipmentDAO.updateStatus(equipmentId, EquipmentStatus.AVAILABLE);
+        }
+
+        // The ledger calculates the debit from minutes and the equipment's hourly rate.
+        ledgerLogic.record(userId, TransactionSource.EQUIPMENT_USE, minutes,
+                equipment.getCreditRatePerHour(), "Session " + sessionId + ": " + equipment.getAssetTag());
+    }
     
     /**
      * Builds a report of equipment status and current usage. It will use an EquipmentStatusLineDTO. It currently returns
