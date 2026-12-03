@@ -42,13 +42,13 @@ public interface UsageSessionDAO {
     
     
     /**
-     * Finds the active usage session with the lowest session id for a user.
+     * Finds all active usage sessions for a user, ordered by session id.
      *
      * @param userId the user id
-     * @return the active usage session for the user, or {@code null} if none is found
-     * @throws DaoException if the session cannot be retrieved
+     * @return the active sessions, or an empty list if none are found
+     * @throws DaoException if the sessions cannot be retrieved
      */
-    public UsageSessionDTO findActiveSessionByUserId(int userId) throws DaoException;
+    public List<UsageSessionDTO> findActiveSessionByUserId(int userId) throws DaoException;
     
     
     /**

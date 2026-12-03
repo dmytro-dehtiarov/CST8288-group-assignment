@@ -15,6 +15,7 @@ import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -58,14 +59,30 @@ public class EquipmentBusinessLogic {
      * @throws ValidationException if the asset tag is already in use or a required field is missing
      * @throws DaoException if the lookup or insert fails
      */
-    public void registerEquipment(String assetTag, String make, String model, EquipmentCategory category, double creditRatePerHour, int maintenanceThresholdHours) throws ValidationException, DaoException {
+    public void registerEquipment(String assetTag, String make, String model, EquipmentCategory category, BigDecimal creditRatePerHour, int maintenanceThresholdHours) throws ValidationException, DaoException {
         
-        if (creditRatePerHour <= 0) {
-            throw new ValidationException("Credit rate per hour is less than or equal to 0.");
+        if (assetTag == null || assetTag.isBlank()) {
+                throw new ValidationException("Asset tag is required");
         }
         
-        if (maintenanceThresholdHours < 0) {
+        if (make == null || make.isBlank()) {
+            throw new ValidationException("Make is required");
+        }
+        if (model == null || model.isBlank()) {
+            throw new ValidationException("Model is required");
+        }
+        if (category == null) {
+            throw new ValidationException("Category is required");
+        }
+        if (creditRatePerHour == null) {
+            throw new ValidationException("Credit rate per hour is required");
+        }
+        if (maintenanceThresholdHours <= 0) {
             throw new ValidationException("Maintenance Threshold Hours less than 0.");
+        }
+        
+        if (creditRatePerHour.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ValidationException("Credit rate per hour is less than or equal to 0.");
         }
         
         if (equipmentDAO.getEquipmentByAssetTag(assetTag) != null) {

@@ -78,8 +78,24 @@ public class UsageSessionDAOImpl implements UsageSessionDAO {
 
     /** {@inheritDoc} */
     @Override
-    public UsageSessionDTO findActiveSessionByUserId(int userId) throws DaoException {
-        return findActive("user_id", userId);
+    public List<UsageSessionDTO> findActiveSessionByUserId(int userId) throws DaoException {
+        String sql = "SELECT " + COLUMNS + " FROM usage_sessions WHERE user_id = ? "
+                + "AND check_out_at IS NULL ORDER BY session_id";
+        List<UsageSessionDTO> sessions = new ArrayList<>();
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setInt(1, userId);
+                try (ResultSet rows = statement.executeQuery()) {
+                    while (rows.next()) {
+                        sessions.add(mapRow(rows));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("findActiveSessionByUserId failed", e);
+        }
+        return sessions;
     }
 
     /** {@inheritDoc} */

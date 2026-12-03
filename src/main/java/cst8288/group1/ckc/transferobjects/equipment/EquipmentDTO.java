@@ -221,7 +221,7 @@ public class EquipmentDTO implements Serializable {
         private String make;
         private String model;
         private EquipmentCategory category;
-        private Double creditRatePerHour;
+        private BigDecimal creditRatePerHour;
         private Integer maintenanceThresholdHours;
 
         /** @param assetTag the equipment asset tag
@@ -259,7 +259,7 @@ public class EquipmentDTO implements Serializable {
         /** @param creditRatePerHour the hourly credit rate
          * @return this builder
          */
-        public Builder creditRatePerHour(double creditRatePerHour) {
+        public Builder creditRatePerHour(BigDecimal creditRatePerHour) {
             this.creditRatePerHour = creditRatePerHour;
             return this;
         }
@@ -276,34 +276,15 @@ public class EquipmentDTO implements Serializable {
          * Creates a new equipment transfer object with the supplied registration details.
          *
          * @return the new equipment transfer object
-         * @throws ValidationException if a required registration field is missing
          */
-        public EquipmentDTO build() throws ValidationException {
-            if (assetTag == null || assetTag.isBlank()) {
-                throw new ValidationException("Asset tag is required");
-            }
-            if (make == null || make.isBlank()) {
-                throw new ValidationException("Make is required");
-            }
-            if (model == null || model.isBlank()) {
-                throw new ValidationException("Model is required");
-            }
-            if (category == null) {
-                throw new ValidationException("Category is required");
-            }
-            if (creditRatePerHour == null) {
-                throw new ValidationException("Credit rate per hour is required");
-            }
-            if (maintenanceThresholdHours == null) {
-                throw new ValidationException("Maintenance threshold hours is required");
-            }
+        public EquipmentDTO build() {
 
             EquipmentDTO equipment = new EquipmentDTO();
             equipment.setAssetTag(assetTag);
             equipment.setMake(make);
             equipment.setModel(model);
             equipment.setCategory(category);
-            equipment.setCreditRatePerHour(BigDecimal.valueOf(creditRatePerHour));
+            equipment.setCreditRatePerHour(creditRatePerHour);
             equipment.setMaintenanceThresholdHours(maintenanceThresholdHours);
             return equipment;
         }

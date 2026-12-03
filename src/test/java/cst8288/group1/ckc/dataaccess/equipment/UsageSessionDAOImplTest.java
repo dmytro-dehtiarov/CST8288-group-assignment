@@ -38,7 +38,7 @@ class UsageSessionDAOImplTest extends DatabaseTest {
     @Test
     void insertsAndFindsActiveSessions() throws DaoException {
         assertTrue(dao.findAllActiveSessions().isEmpty());
-        assertNull(dao.findActiveSessionByUserId(1));
+        assertTrue(dao.findActiveSessionByUserId(1).isEmpty());
         assertNull(dao.findActiveSessionByEquipment(1));
         UsageSessionDTO first = session(1, 1);
         int id = dao.insertSession(first);
@@ -51,7 +51,7 @@ class UsageSessionDAOImplTest extends DatabaseTest {
         assertEquals(1, found.getUserId());
         assertEquals(START, found.getCheckInAt());
         assertNull(found.getCheckOutAt());
-        assertEquals(id, dao.findActiveSessionByUserId(1).getSessionId());
+        assertEquals(List.of(id), dao.findActiveSessionByUserId(1).stream().map(UsageSessionDTO::getSessionId).toList());
         List<UsageSessionDTO> sessions = dao.findAllActiveSessions();
         assertEquals(List.of(id, secondId), sessions.stream().map(UsageSessionDTO::getSessionId).toList());
     }
@@ -66,7 +66,7 @@ class UsageSessionDAOImplTest extends DatabaseTest {
         first.setSessionId(id);
         first.setCheckOutAt(START.plusHours(1));
         dao.updateSession(first);
-        assertNull(dao.findActiveSessionByUserId(1));
+        assertTrue(dao.findActiveSessionByUserId(1).isEmpty());
         assertNull(dao.findActiveSessionByEquipment(1));
         int nextId = dao.insertSession(session(1, 2));
         assertEquals(nextId, dao.findActiveSessionByEquipment(1).getSessionId());
@@ -90,10 +90,14 @@ class UsageSessionDAOImplTest extends DatabaseTest {
     }
 
     @Test
-    void userLookupReturnsLowestSessionIdWhenUserHasMultipleActiveSessions() throws DaoException {
+    void userLookupReturnsAllActiveSessionsForUser() throws DaoException {
         int first = dao.insertSession(session(1, 1));
-        dao.insertSession(session(2, 1));
-        assertEquals(first, dao.findActiveSessionByUserId(1).getSessionId());
+        int second = dao.insertSession(session(2, 1));
+        List<UsageSessionDTO> sessions = dao.findActiveSessionByUserId(1);
+        assertEquals(List.of(first, second), sessions.stream().map(UsageSessionDTO::getSessionId).toList());
+        assertEquals(List.of(1, 2), sessions.stream().map(UsageSessionDTO::getEquipmentId).toList());
+        assertTrue(sessions.stream().allMatch(session -> session.getUserId() == 1 && session.getCheckOutAt() == null));
+        assertTrue(dao.findActiveSessionByUserId(2).isEmpty());
     }
 
     private UsageSessionDTO session(int equipmentId, int userId) {

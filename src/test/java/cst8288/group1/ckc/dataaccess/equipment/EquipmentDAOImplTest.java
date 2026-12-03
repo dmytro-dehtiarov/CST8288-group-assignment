@@ -108,7 +108,7 @@ class EquipmentDAOImplTest extends DatabaseTest {
 
     private EquipmentDTO equipment() throws ValidationException {
         return new EquipmentDTO.Builder().assetTag("OVN-123").make("Rational").model("iCombi")
-                .category(EquipmentCategory.OVEN).creditRatePerHour(12.5)
+                .category(EquipmentCategory.OVEN).creditRatePerHour(new BigDecimal("12.50"))
                 .maintenanceThresholdHours(500).build();
     }
 }

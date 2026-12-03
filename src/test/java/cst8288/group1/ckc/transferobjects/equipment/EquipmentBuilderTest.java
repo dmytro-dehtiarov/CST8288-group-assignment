@@ -19,7 +19,7 @@ class EquipmentBuilderTest {
                 .make("Example Make")
                 .model("Example Model")
                 .category(EquipmentCategory.OVEN)
-                .creditRatePerHour(2.5)
+                .creditRatePerHour(new BigDecimal("2.5"))
                 .maintenanceThresholdHours(500)
                 .build();
 
@@ -55,18 +55,18 @@ class EquipmentBuilderTest {
                         .category(EquipmentCategory.OVEN).maintenanceThresholdHours(1).build()).getMessage());
         assertEquals("Maintenance threshold hours is required", assertThrows(ValidationException.class,
                 () -> new EquipmentDTO.Builder().assetTag("A").make("M").model("M")
-                        .category(EquipmentCategory.OVEN).creditRatePerHour(1).build()).getMessage());
+                        .category(EquipmentCategory.OVEN).creditRatePerHour(BigDecimal.ONE).build()).getMessage());
     }
 
     @Test
     void acceptsExplicitZeroForNumericFields() throws ValidationException {
-        EquipmentDTO equipment = completeBuilder().creditRatePerHour(0).maintenanceThresholdHours(0).build();
-        assertEquals(new BigDecimal("0.0"), equipment.getCreditRatePerHour());
+        EquipmentDTO equipment = completeBuilder().creditRatePerHour(BigDecimal.ZERO).maintenanceThresholdHours(0).build();
+        assertEquals(BigDecimal.ZERO, equipment.getCreditRatePerHour());
         assertEquals(0, equipment.getMaintenanceThresholdHours());
     }
 
     private EquipmentDTO.Builder completeBuilder() {
         return new EquipmentDTO.Builder().assetTag("A").make("M").model("M")
-                .category(EquipmentCategory.OVEN).creditRatePerHour(1).maintenanceThresholdHours(1);
+                .category(EquipmentCategory.OVEN).creditRatePerHour(BigDecimal.ONE).maintenanceThresholdHours(1);
     }
 }

@@ -10,6 +10,7 @@ import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ class EquipmentBusinessLogicTest {
         EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
 
         ValidationException error = assertThrows(ValidationException.class,
-                () -> logic.registerEquipment("OVN-1", null, "Model", EquipmentCategory.OVEN, 1, 100));
+                () -> logic.registerEquipment("OVN-1", null, "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100));
         assertEquals("Asset tag is already in use", error.getMessage());
         assertEquals("OVN-1", dao.lookedUpTag);
         assertNull(dao.saved);
@@ -34,7 +35,7 @@ class EquipmentBusinessLogicTest {
         RecordingEquipmentDAO dao = new RecordingEquipmentDAO();
         EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
 
-        logic.registerEquipment("OVN-1", "Make", "Model", EquipmentCategory.OVEN, 1, 100);
+        logic.registerEquipment("OVN-1", "Make", "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100);
         assertEquals("OVN-1", dao.lookedUpTag);
         assertEquals("OVN-1", dao.saved.getAssetTag());
     }
@@ -45,7 +46,7 @@ class EquipmentBusinessLogicTest {
         dao.failLookup = true;
         EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
         assertThrows(DaoException.class,
-                () -> logic.registerEquipment("OVN-1", "Make", "Model", EquipmentCategory.OVEN, 1, 100));
+                () -> logic.registerEquipment("OVN-1", "Make", "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100));
         assertNull(dao.saved);
     }
 
