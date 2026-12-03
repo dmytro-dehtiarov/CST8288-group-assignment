@@ -16,10 +16,10 @@
         </select>
     </label>
     <label>Date and time
-        <input type="datetime-local" name="scheduledAt" value="${param.scheduledAt}">
+        <input type="datetime-local" name="scheduledAt" value="<c:out value='${param.scheduledAt}'/>">
     </label>
     <label>Duration (minutes)
-        <input type="number" name="durationMinutes" value="${param.durationMinutes}">
+        <input type="number" name="durationMinutes" value="<c:out value='${param.durationMinutes}'/>">
     </label>
     <button type="submit">Schedule</button>
 </form>
