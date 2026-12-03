@@ -36,6 +36,31 @@ class UsageSessionDAOImplTest extends DatabaseTest {
     }
 
     @Test
+    void totalsCompletedUsageSinceMaintenanceIncludingOverlap() throws DaoException {
+        UsageSessionDTO before = session(1, 1);
+        before.setCheckInAt(START.minusHours(3));
+        before.setCheckOutAt(START.minusHours(2));
+        dao.insertSession(before);
+        UsageSessionDTO overlap = session(1, 1);
+        overlap.setCheckInAt(START.minusMinutes(30));
+        overlap.setCheckOutAt(START.plusMinutes(30));
+        dao.insertSession(overlap);
+        UsageSessionDTO after = session(1, 1);
+        after.setCheckInAt(START.plusHours(1));
+        after.setCheckOutAt(START.plusHours(3));
+        dao.insertSession(after);
+        UsageSessionDTO other = session(2, 2);
+        other.setCheckOutAt(START.plusHours(8));
+        dao.insertSession(other);
+        dao.insertSession(session(1, 1)); // active sessions are not counted
+
+        assertEquals(2.5, dao.getUsageHoursSince(1, START), 0.000001);
+        assertEquals(4.0, dao.getUsageHoursSince(1, null), 0.000001);
+        assertEquals(0.0, dao.getUsageHoursSince(1, START.plusDays(1)), 0.000001);
+        assertEquals(0.0, dao.getUsageHoursSince(999, null), 0.000001);
+    }
+
+    @Test
     void insertsAndFindsActiveSessions() throws DaoException {
         assertTrue(dao.findAllActiveSessions().isEmpty());
         assertTrue(dao.findActiveSessionByUserId(1).isEmpty());

@@ -9,12 +9,44 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
 /** JDBC data access for equipment usage sessions. */
 public class UsageSessionDAOImpl implements UsageSessionDAO {
     private static final String COLUMNS = "session_id, equipment_id, user_id, check_in_at, check_out_at";
+
+    /** {@inheritDoc} */
+    @Override
+    public double getUsageHoursSince(int equipmentId, LocalDateTime lastMaintenanceAt) throws DaoException {
+        String sql = "SELECT check_in_at, check_out_at FROM usage_sessions "
+                + "WHERE equipment_id = ? AND check_out_at IS NOT NULL"
+                + (lastMaintenanceAt == null ? "" : " AND check_out_at > ?");
+        Duration total = Duration.ZERO;
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setInt(1, equipmentId);
+                if (lastMaintenanceAt != null) {
+                    statement.setObject(2, lastMaintenanceAt);
+                }
+                try (ResultSet rows = statement.executeQuery()) {
+                    while (rows.next()) {
+                        LocalDateTime start = rows.getObject("check_in_at", LocalDateTime.class);
+                        LocalDateTime end = rows.getObject("check_out_at", LocalDateTime.class);
+                        if (lastMaintenanceAt != null && start.isBefore(lastMaintenanceAt)) {
+                            start = lastMaintenanceAt;
+                        }
+                        total = total.plus(Duration.between(start, end));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("getUsageHoursSince failed", e);
+        }
+        return total.toSeconds() / 3600.0 + total.toNanosPart() / 3_600_000_000_000.0;
+    }
 
     /** {@inheritDoc} */
     @Override

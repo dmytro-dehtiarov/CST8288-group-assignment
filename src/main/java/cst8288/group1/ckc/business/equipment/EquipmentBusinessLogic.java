@@ -6,22 +6,28 @@ package cst8288.group1.ckc.business.equipment;
 
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.business.ledger.LedgerBusinessLogic;
+import cst8288.group1.ckc.business.maintenance.DiagnosticsSource;
 import cst8288.group1.ckc.business.maintenance.MaintenanceMonitor;
 import cst8288.group1.ckc.business.training.TrainingBusinessLogic;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAO;
+import cst8288.group1.ckc.transferobjects.enums.AlertReason;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentFaultRecord;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
+import cst8288.group1.ckc.transferobjects.maintenance.MaintenanceAlert;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Coordinates equipment registration, usage sessions, and status reporting.
- * Registration saves equipment; the other operations are currently placeholders.
+ * Registration and check-in save records; other operations are currently placeholders.
  *
  * @author Andrew Caelan Roberge-Toll
  */
@@ -105,21 +111,78 @@ public class EquipmentBusinessLogic {
         // calls add method
         equipmentDAO.createEquipment(equipment);
         
-        //redirect to 
     }
     
     /**
-     * Opens an equipment usage session for a user. The intended implementation
-     * will create a session and call {@link UsageSessionDAO#insertSession(UsageSessionDTO)}.
-     * It currently returns a temporary empty DTO without saving a session.
+     * Opens an equipment usage session after checking availability, training and maintenance.
+     *
+     * <p>The equipment must exist, be available, and have no active session; the user must
+     * be qualified for its category. The sensor reading and completed usage hours since the
+     * last service are passed to the maintenance monitor after setting the equipment to
+     * {@code IN_USE}. A diagnostic alert prevents the session from being created; a wear
+     * alert is a warning and does not prevent check-in.</p>
      *
      * @param userId the id of the user opening the session
      * @param equipmentId the id of the equipment being used
-     * @return a temporary empty usage session DTO
-     * @throws ValidationException if validation fails
+     * @return the saved session, including its generated id
+     * @throws ValidationException if the equipment is unavailable, the user is not qualified,
+     *     or a diagnostic alert is raised
+     * @throws DaoException if equipment, maintenance or session data cannot be accessed
      */
-    public UsageSessionDTO checkIn(int userId, int equipmentId) throws ValidationException {
-        return new UsageSessionDTO();
+    public UsageSessionDTO checkIn(int userId, int equipmentId) throws ValidationException, DaoException {
+        
+        // Verify that the equipment exists and can be used.
+        EquipmentDTO validEquipment = equipmentDAO.getEquipmentById(equipmentId);
+        
+        if (validEquipment == null) {
+            throw new ValidationException("Equipment does not exist in the system.");
+        }
+        if (validEquipment.getStatus() != EquipmentStatus.AVAILABLE) {
+            throw new ValidationException("Equipment is not available.");
+        }
+        
+        // Reject equipment that already has an active session.
+        UsageSessionDTO currentSession = usageSessionDAO.findActiveSessionByEquipment(equipmentId);
+        
+        if (currentSession != null) {
+            throw new ValidationException("Equipment currently has an active session");
+        }
+        
+        // Check the user's training for this equipment category.
+        boolean isQualified = trainingLogic.isQualified(userId, validEquipment.getCategory());
+        
+        if (!isQualified) {
+            throw new ValidationException("User is not trained on that piece of equipment");
+        }
+        
+        // Read the sensor and calculate completed usage since the last service.
+        DiagnosticsSource sensor = new EquipmentAdapter(validEquipment.getCategory());
+        EquipmentFaultRecord reading = sensor.getStatus();
+
+        double hoursSinceService = usageSessionDAO.getUsageHoursSince(
+                equipmentId, validEquipment.getLastMaintenanceAt());
+        
+        // Set IN_USE first so the monitor can change it to DOWN_FOR_MAINTENANCE on a fault.
+        equipmentDAO.updateStatus(equipmentId, EquipmentStatus.IN_USE);
+        
+        // Notify maintenance observers and stop only for a diagnostic alert.
+        List<MaintenanceAlert> alerts = maintenanceMonitor.checkEquipment(
+                equipmentId, hoursSinceService, validEquipment.getMaintenanceThresholdHours(),
+                reading.hasFault() ? reading.faultDescription() : null);
+
+        boolean hasDiagnosticFault = alerts.stream()
+                .anyMatch(alert -> alert.getReason() == AlertReason.DIAGNOSTIC);
+        if (hasDiagnosticFault) {
+            throw new ValidationException("Equipment has a fault and is down for maintenance.");
+        }
+        
+        // Save and return the new active session with its generated id.
+        UsageSessionDTO session = new UsageSessionDTO();
+        session.setEquipmentId(equipmentId);
+        session.setUserId(userId);
+        session.setCheckInAt(LocalDateTime.now());
+        session.setSessionId(usageSessionDAO.insertSession(session));
+        return session;
     }
     
     /**
@@ -153,9 +216,10 @@ public class EquipmentBusinessLogic {
      * @param userId the id of the user whose active session to find
      * @return a new placeholder usage session
      * @throws ValidationException if validation fails
+     * @throws DaoException if the lookup
      */
-    public UsageSessionDTO findActiveSession(int userId) throws ValidationException {
-        return new UsageSessionDTO();
+    public List<UsageSessionDTO> findActiveSession(int userId) throws ValidationException, DaoException {
+        return usageSessionDAO.findActiveSessionByUserId(userId);
     }
     
     
