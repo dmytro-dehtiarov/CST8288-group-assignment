@@ -15,7 +15,11 @@ import java.util.Optional;
 
 /**
  * JDBC implementation of {@link UserDao} for the {@code users} table.
- * Obtains the shared connection from {@link DataSource#INSTANCE} without closing it.
+ *
+ * <p>Every method obtains the shared connection from {@link DataSource#INSTANCE} and must not close
+ * it; only its own {@link PreparedStatement} and {@link ResultSet} are closed. Rows are hydrated
+ * into the appropriate {@link User} subtype ({@code User}, {@code Trainer}, or {@code KitchenTech})
+ * via {@link UserFactory}. Every {@link SQLException} is wrapped in a {@link DaoException}.</p>
  *
  * @author Sam Corbett
  */
@@ -32,23 +36,35 @@ public class UserDaoImpl implements UserDao {
     private final UserFactory userFactory;
 
     /**
-     * Default constructor initializing {@link UserFactory}.
+     * Creates the DAO using a default {@link UserFactory} instance.
+     *
+     * @author Sam Corbett
      */
     public UserDaoImpl() {
         this(new UserFactory());
     }
 
     /**
-     * Constructs {@code UserDaoImpl} with a provided {@link UserFactory}.
+     * Creates the DAO with a provided {@link UserFactory} for hydrating user entities.
      *
-     * @param userFactory factory used to hydrate user entities from rows
+     * @param userFactory factory used to instantiate the appropriate {@link User} subtype from rows
+     * @author Sam Corbett
      */
     public UserDaoImpl(UserFactory userFactory) {
         this.userFactory = userFactory;
     }
 
     /**
-     * {@inheritDoc}
+     * Inserts a new user into the {@code users} table.
+     *
+     * <p>Writes {@code name}, {@code email}, {@code password_hash}, and {@code role} (defaulting to
+     * {@link Role#MEMBER} if {@code null}) and reads the generated {@code user_id} using
+     * {@link Statement#RETURN_GENERATED_KEYS}. The passed {@link User} object is not modified.</p>
+     *
+     * @param user the user entity to persist
+     * @return the newly generated {@code user_id}
+     * @throws DaoException if {@code user} is {@code null}, the insert fails, or no ID is generated
+     * @author Sam Corbett
      */
     @Override
     public int add(User user) throws DaoException {
@@ -81,7 +97,16 @@ public class UserDaoImpl implements UserDao {
     }
 
     /**
-     * {@inheritDoc}
+     * Finds a single user by their primary key ID.
+     *
+     * <p>Executes {@code SELECT ... FROM users WHERE user_id = ?} and maps the matching row to the
+     * corresponding {@link User} subtype if present.</p>
+     *
+     * @param userId the {@code user_id} to look up
+     * @return an {@link Optional} containing the matching {@link User}, or {@link Optional#empty()}
+     *         if no user exists with that ID
+     * @throws DaoException if the database query fails
+     * @author Sam Corbett
      */
     @Override
     public Optional<User> findById(int userId) throws DaoException {
@@ -99,7 +124,16 @@ public class UserDaoImpl implements UserDao {
     }
 
     /**
-     * {@inheritDoc}
+     * Finds a single user by their unique email address.
+     *
+     * <p>Executes {@code SELECT ... FROM users WHERE email = ?} and maps the matching row to the
+     * corresponding {@link User} subtype if present.</p>
+     *
+     * @param email the email address to search for
+     * @return an {@link Optional} containing the matching {@link User}, or {@link Optional#empty()}
+     *         if no user exists with that email
+     * @throws DaoException if the database query fails
+     * @author Sam Corbett
      */
     @Override
     public Optional<User> findByEmail(String email) throws DaoException {
@@ -116,6 +150,13 @@ public class UserDaoImpl implements UserDao {
         }
     }
 
+    /**
+     * Maps the current row of a {@link ResultSet} to a hydrated {@link User} instance.
+     *
+     * @param rs a result set positioned on a row containing all columns in {@link #COLUMNS}
+     * @return the hydrated {@link User}, {@code Trainer}, or {@code KitchenTech} for that row
+     * @throws SQLException if any column cannot be read from the result set
+     */
     private User mapRow(ResultSet rs) throws SQLException {
         int userId = rs.getInt("user_id");
         String name = rs.getString("name");
