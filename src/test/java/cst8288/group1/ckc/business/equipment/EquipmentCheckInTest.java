@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.business.maintenance.MaintenanceMonitor;
 import cst8288.group1.ckc.business.training.TrainingBusinessLogic;
+import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAO;
 import cst8288.group1.ckc.transferobjects.enums.AlertReason;
@@ -18,6 +19,64 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class EquipmentCheckInTest {
+    @Test
+    void savesSessionWhenThereAreNoAlerts() throws Exception {
+        FakeEquipment equipment = new FakeEquipment();
+        FakeSessions sessions = new FakeSessions();
+        EquipmentBusinessLogic logic = logic(equipment, sessions, null, true);
+        LocalDateTime before = LocalDateTime.now();
+        UsageSessionDTO result = logic.checkIn(7, 4);
+        LocalDateTime after = LocalDateTime.now();
+        assertSame(sessions.saved, result);
+        assertEquals(42, result.getSessionId());
+        assertFalse(result.getCheckInAt().isBefore(before));
+        assertFalse(result.getCheckInAt().isAfter(after));
+        assertEquals(EquipmentStatus.IN_USE, equipment.item.getStatus());
+    }
+
+    @Test
+    void rejectsMissingEquipment() {
+        FakeEquipment equipment = new FakeEquipment();
+        equipment.item = null;
+        FakeSessions sessions = new FakeSessions();
+        ValidationException error = assertThrows(ValidationException.class,
+                () -> logic(equipment, sessions, null, true).checkIn(7, 4));
+        assertEquals("Equipment does not exist in the system.", error.getMessage());
+        assertNull(sessions.saved);
+    }
+
+    @Test
+    void rejectsEquipmentDownForMaintenance() {
+        FakeEquipment equipment = new FakeEquipment();
+        equipment.item.setStatus(EquipmentStatus.DOWN_FOR_MAINTENANCE);
+        FakeSessions sessions = new FakeSessions();
+        assertThrows(ValidationException.class,
+                () -> logic(equipment, sessions, null, true).checkIn(7, 4));
+        assertEquals(EquipmentStatus.DOWN_FOR_MAINTENANCE, equipment.item.getStatus());
+        assertNull(sessions.saved);
+    }
+
+    @Test
+    void rejectsEquipmentWithActiveSession() {
+        FakeEquipment equipment = new FakeEquipment();
+        FakeSessions sessions = new FakeSessions();
+        sessions.active = new UsageSessionDTO();
+        assertThrows(ValidationException.class,
+                () -> logic(equipment, sessions, null, true).checkIn(7, 4));
+        assertEquals(EquipmentStatus.AVAILABLE, equipment.item.getStatus());
+        assertNull(sessions.saved);
+    }
+
+    @Test
+    void rejectsUserWithoutTraining() {
+        FakeEquipment equipment = new FakeEquipment();
+        FakeSessions sessions = new FakeSessions();
+        assertThrows(ValidationException.class,
+                () -> logic(equipment, sessions, null, false).checkIn(7, 4));
+        assertEquals(EquipmentStatus.AVAILABLE, equipment.item.getStatus());
+        assertNull(sessions.saved);
+    }
+
     @Test
     void savesSessionWhenMonitorReturnsWearWarning() throws Exception {
         FakeEquipment equipment = new FakeEquipment();
@@ -44,21 +103,33 @@ class EquipmentCheckInTest {
     }
 
     private EquipmentBusinessLogic logic(FakeEquipment equipment, FakeSessions sessions, boolean fault) {
+        return logic(equipment, sessions, fault ? AlertReason.DIAGNOSTIC : AlertReason.WEAR, true);
+    }
+
+    private EquipmentBusinessLogic logic(FakeEquipment equipment, FakeSessions sessions,
+            AlertReason reason, boolean qualified) {
         MaintenanceMonitor monitor = new MaintenanceMonitor() {
             @Override
             public List<MaintenanceAlert> checkEquipment(int id, double hours, int threshold, String details) {
                 assertEquals(EquipmentStatus.IN_USE, equipment.item.getStatus());
                 assertEquals(2.5, hours);
+                if (reason == null) return List.of();
                 MaintenanceAlert alert = new MaintenanceAlert();
-                if (fault) {
+                if (reason == AlertReason.DIAGNOSTIC) {
                     equipment.item.setStatus(EquipmentStatus.DOWN_FOR_MAINTENANCE);
                 }
-                alert.setReason(fault ? AlertReason.DIAGNOSTIC : AlertReason.WEAR);
+                alert.setReason(reason);
                 return List.of(alert);
             }
         };
+        TrainingBusinessLogic training = new TrainingBusinessLogic(null, null, null) {
+            @Override
+            public boolean isQualified(int userId, EquipmentCategory category) throws DaoException {
+                return qualified;
+            }
+        };
         return new EquipmentBusinessLogic(equipment, sessions, null,
-                new TrainingBusinessLogic(null, null, null), monitor);
+                training, monitor);
     }
 
     private static class FakeEquipment implements EquipmentDAO {
@@ -78,9 +149,10 @@ class EquipmentCheckInTest {
 
     private static class FakeSessions implements UsageSessionDAO {
         UsageSessionDTO saved;
+        UsageSessionDTO active;
         public double getUsageHoursSince(int id, LocalDateTime since) { return 2.5; }
         public int insertSession(UsageSessionDTO session) { saved = session; return 42; }
-        public UsageSessionDTO findActiveSessionByEquipment(int id) { return null; }
+        public UsageSessionDTO findActiveSessionByEquipment(int id) { return active; }
         public void updateSession(UsageSessionDTO session) { throw new UnsupportedOperationException(); }
         public List<UsageSessionDTO> findAllActiveSessions() { throw new UnsupportedOperationException(); }
         public List<UsageSessionDTO> findActiveSessionByUserId(int id) { throw new UnsupportedOperationException(); }
