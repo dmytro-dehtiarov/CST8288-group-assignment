@@ -24,7 +24,7 @@ class EquipmentBusinessLogicTest {
         EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
 
         ValidationException error = assertThrows(ValidationException.class,
-                () -> logic.registerEquipment("OVN-1", null, "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100));
+                () -> logic.registerEquipment("OVN-1", "Make", "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100));
         assertEquals("Asset tag is already in use", error.getMessage());
         assertEquals("OVN-1", dao.lookedUpTag);
         assertNull(dao.saved);
@@ -47,6 +47,35 @@ class EquipmentBusinessLogicTest {
         EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
         assertThrows(DaoException.class,
                 () -> logic.registerEquipment("OVN-1", "Make", "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100));
+        assertNull(dao.saved);
+    }
+
+    @Test
+    void rejectsInvalidRegistrationFieldsBeforeLookup() {
+        RecordingEquipmentDAO dao = new RecordingEquipmentDAO();
+        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
+
+        assertEquals("Asset tag is required", assertThrows(ValidationException.class,
+                () -> logic.registerEquipment(null, "Make", "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100)).getMessage());
+        assertEquals("Asset tag is required", assertThrows(ValidationException.class,
+                () -> logic.registerEquipment(" ", "Make", "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100)).getMessage());
+        assertEquals("Make is required", assertThrows(ValidationException.class,
+                () -> logic.registerEquipment("A", null, "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100)).getMessage());
+        assertEquals("Make is required", assertThrows(ValidationException.class,
+                () -> logic.registerEquipment("A", " ", "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 100)).getMessage());
+        assertEquals("Model is required", assertThrows(ValidationException.class,
+                () -> logic.registerEquipment("A", "Make", null, EquipmentCategory.OVEN, BigDecimal.ONE, 100)).getMessage());
+        assertEquals("Model is required", assertThrows(ValidationException.class,
+                () -> logic.registerEquipment("A", "Make", " ", EquipmentCategory.OVEN, BigDecimal.ONE, 100)).getMessage());
+        assertEquals("Category is required", assertThrows(ValidationException.class,
+                () -> logic.registerEquipment("A", "Make", "Model", null, BigDecimal.ONE, 100)).getMessage());
+        assertEquals("Credit rate per hour is required", assertThrows(ValidationException.class,
+                () -> logic.registerEquipment("A", "Make", "Model", EquipmentCategory.OVEN, null, 100)).getMessage());
+        assertThrows(ValidationException.class,
+                () -> logic.registerEquipment("A", "Make", "Model", EquipmentCategory.OVEN, BigDecimal.ONE, 0));
+        assertThrows(ValidationException.class,
+                () -> logic.registerEquipment("A", "Make", "Model", EquipmentCategory.OVEN, BigDecimal.ZERO, 100));
+        assertNull(dao.lookedUpTag);
         assertNull(dao.saved);
     }
 

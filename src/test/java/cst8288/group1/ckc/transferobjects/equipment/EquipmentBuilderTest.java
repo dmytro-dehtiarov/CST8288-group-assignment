@@ -2,7 +2,6 @@ package cst8288.group1.ckc.transferobjects.equipment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
@@ -34,30 +33,6 @@ class EquipmentBuilderTest {
         assertNull(equipment.getLastMaintenanceAt());
         assertNull(equipment.getCreatedAt());
     }
-    @Test
-    void rejectsMissingRegistrationFields() {
-        assertEquals("Asset tag is required", assertThrows(ValidationException.class,
-                () -> completeBuilder().assetTag(null).build()).getMessage());
-        assertEquals("Asset tag is required", assertThrows(ValidationException.class,
-                () -> completeBuilder().assetTag(" ").build()).getMessage());
-        assertEquals("Make is required", assertThrows(ValidationException.class,
-                () -> completeBuilder().make(null).build()).getMessage());
-        assertEquals("Make is required", assertThrows(ValidationException.class,
-                () -> completeBuilder().make(" ").build()).getMessage());
-        assertEquals("Model is required", assertThrows(ValidationException.class,
-                () -> completeBuilder().model(null).build()).getMessage());
-        assertEquals("Model is required", assertThrows(ValidationException.class,
-                () -> completeBuilder().model(" ").build()).getMessage());
-        assertEquals("Category is required", assertThrows(ValidationException.class,
-                () -> completeBuilder().category(null).build()).getMessage());
-        assertEquals("Credit rate per hour is required", assertThrows(ValidationException.class,
-                () -> new EquipmentDTO.Builder().assetTag("A").make("M").model("M")
-                        .category(EquipmentCategory.OVEN).maintenanceThresholdHours(1).build()).getMessage());
-        assertEquals("Maintenance threshold hours is required", assertThrows(ValidationException.class,
-                () -> new EquipmentDTO.Builder().assetTag("A").make("M").model("M")
-                        .category(EquipmentCategory.OVEN).creditRatePerHour(BigDecimal.ONE).build()).getMessage());
-    }
-
     @Test
     void acceptsExplicitZeroForNumericFields() throws ValidationException {
         EquipmentDTO equipment = completeBuilder().creditRatePerHour(BigDecimal.ZERO).maintenanceThresholdHours(0).build();

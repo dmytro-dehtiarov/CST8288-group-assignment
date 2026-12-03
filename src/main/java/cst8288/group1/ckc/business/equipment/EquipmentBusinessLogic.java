@@ -78,7 +78,7 @@ public class EquipmentBusinessLogic {
             throw new ValidationException("Credit rate per hour is required");
         }
         if (maintenanceThresholdHours <= 0) {
-            throw new ValidationException("Maintenance Threshold Hours less than 0.");
+            throw new ValidationException("Maintenance Threshold Hours must be greater than 0.");
         }
         
         if (creditRatePerHour.compareTo(BigDecimal.ZERO) <= 0) {
