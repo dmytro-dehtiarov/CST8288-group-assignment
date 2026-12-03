@@ -20,7 +20,7 @@ class EquipmentBusinessLogicTest {
     void rejectsDuplicateBeforeBuildingOrSaving() {
         RecordingEquipmentDAO dao = new RecordingEquipmentDAO();
         dao.existing = new EquipmentDTO();
-        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null);
+        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
 
         ValidationException error = assertThrows(ValidationException.class,
                 () -> logic.registerEquipment("OVN-1", null, "Model", EquipmentCategory.OVEN, 1, 100));
@@ -32,7 +32,7 @@ class EquipmentBusinessLogicTest {
     @Test
     void savesEquipmentWhenAssetTagIsAvailable() throws ValidationException, DaoException {
         RecordingEquipmentDAO dao = new RecordingEquipmentDAO();
-        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null);
+        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
 
         logic.registerEquipment("OVN-1", "Make", "Model", EquipmentCategory.OVEN, 1, 100);
         assertEquals("OVN-1", dao.lookedUpTag);
@@ -43,7 +43,7 @@ class EquipmentBusinessLogicTest {
     void propagatesLookupFailureWithoutSaving() {
         RecordingEquipmentDAO dao = new RecordingEquipmentDAO();
         dao.failLookup = true;
-        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null);
+        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
         assertThrows(DaoException.class,
                 () -> logic.registerEquipment("OVN-1", "Make", "Model", EquipmentCategory.OVEN, 1, 100));
         assertNull(dao.saved);
