@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package cst8288.group1.ckc.business.user;
 
 import cst8288.group1.ckc.transferobjects.enums.Role;
@@ -19,13 +15,14 @@ import java.time.LocalDateTime;
 public class UserFactory {
 
     /**
-     * Creates the new user instance, excluding ID or timestamp.
+     * Creates a new user instance prior to database persistence.
      *
      * @param role         the user's role
      * @param name         full name of the user
      * @param email        unique email address
      * @param passwordHash stored password hash
      * @return a {@link User}, {@link Trainer}, or {@link KitchenTech} instance
+     * @throws IllegalArgumentException if {@code role} is {@code null}
      */
     public User createUser(Role role, String name, String email, String passwordHash) {
         if (role == null) {
@@ -39,7 +36,7 @@ public class UserFactory {
     }
 
     /**
-     * Creates the user instance, with ID and timestamp included.
+     * Creates a hydrated user instance from persisted database values.
      *
      * @param role         the user's role
      * @param userId       database primary key
@@ -48,6 +45,7 @@ public class UserFactory {
      * @param passwordHash stored password hash
      * @param createdAt    account creation timestamp
      * @return a hydrated {@link User}, {@link Trainer}, or {@link KitchenTech} instance
+     * @throws IllegalArgumentException if {@code role} is {@code null}
      */
     public User createUser(Role role, Integer userId, String name, String email,
                            String passwordHash, LocalDateTime createdAt) {

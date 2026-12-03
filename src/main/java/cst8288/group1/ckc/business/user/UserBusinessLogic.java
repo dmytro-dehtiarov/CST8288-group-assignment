@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package cst8288.group1.ckc.business.user;
 
 import cst8288.group1.ckc.business.ValidationException;
@@ -11,18 +7,32 @@ import cst8288.group1.ckc.dataaccess.user.UserDaoImpl;
 import cst8288.group1.ckc.transferobjects.enums.Role;
 import cst8288.group1.ckc.transferobjects.user.User;
 import java.util.Optional;
+import java.util.regex.Pattern;
+
 /**
  * Business logic component for user registration and account lookup operations.
+ * Coordinates validation, object creation via {@link UserFactory}, and persistence
+ * via {@link UserDao}.
  *
  * @author Sam Corbett
  */
 public class UserBusinessLogic {
 
+    private static final Pattern EMAIL_PATTERN =
+            Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+
     private final UserDao userDao;
     private final UserFactory userFactory;
 
     /**
-     * Constructs {@code UserBusinessLogic} with explicit dependencies (useful for testing).
+     * Default constructor wiring {@link UserDaoImpl} and {@link UserFactory}.
+     */
+    public UserBusinessLogic() {
+        this(new UserDaoImpl(), new UserFactory());
+    }
+
+    /**
+     * Constructs {@code UserBusinessLogic} with explicit dependencies.
      *
      * @param userDao     data access implementation for users
      * @param userFactory factory for creating user instances
@@ -39,45 +49,55 @@ public class UserBusinessLogic {
     }
 
     /**
-     * Registers a new user after validating fields and ensuring email uniqueness.
+     * Registers a new user account after validating inputs and checking email uniqueness.
+     * Expects {@code passwordHash} to already be hashed prior to calling this method.
      *
-     * @param name         the user's name
-     * @param email        the user's email address
-     * @param passwordHash the hashed password
-     * @param role         the assigned user role
-     * @return the newly created {@link User} with its generated {@code userId} populated
-     * @throws ValidationException if inputs are invalid or the email is already in use
-     * @throws DaoException        if a database error occurs during lookup or insertion
+     * @param name         full name of the user
+     * @param email        unique email address
+     * @param passwordHash pre-hashed password
+     * @param role         assigned user role
+     * @return the newly registered {@link User} with its generated ID set
+     * @throws ValidationException if input validation or uniqueness checks fail
+     * @throws DaoException        if a database access error occurs
      */
     public User register(String name, String email, String passwordHash, Role role)
             throws ValidationException, DaoException {
-        String normalizedName = requireNonBlank(name, "Name is required");
-        String normalizedEmail = requireNonBlank(email, "Email is required").trim().toLowerCase();
-        String normalizedPassword = requireNonBlank(passwordHash, "Password is required");
+        if (name == null || name.isBlank()) {
+            throw new ValidationException("Name is required");
+        }
+        if (email == null || email.isBlank()) {
+            throw new ValidationException("Email is required");
+        }
 
-        if (!normalizedEmail.contains("@")) {
-            throw new ValidationException("Please provide a valid email address");
+        String normalizedName = name.trim();
+        String normalizedEmail = email.trim().toLowerCase();
+
+        if (!EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
+            throw new ValidationException("Malformed email address");
+        }
+        if (passwordHash == null || passwordHash.isBlank()) {
+            throw new ValidationException("Password hash is required");
         }
         if (role == null) {
             throw new ValidationException("Role is required");
         }
         if (userDao.findByEmail(normalizedEmail).isPresent()) {
-            throw new ValidationException("An account with that email already exists");
+            throw new ValidationException("Email is already in use");
         }
 
-        User user = userFactory.createUser(role, normalizedName.trim(), normalizedEmail, normalizedPassword);
+        User user = userFactory.createUser(role, normalizedName, normalizedEmail, passwordHash);
         int generatedId = userDao.add(user);
         user.setUserId(generatedId);
         return user;
     }
 
     /**
-     * Retrieves a user via ID.
+     * Retrieves a user by ID.
      *
-     * @param userId the user ID in search for
+     * @param userId the user ID to look up
      * @return an {@link Optional} containing the matching {@link User}, or empty if not found
      * @throws ValidationException if {@code userId} is not positive
-     * @throws DaoException        upon a database error
+     * @throws DaoException        if a database error occurs
      */
     public Optional<User> findById(int userId) throws ValidationException, DaoException {
         if (userId <= 0) {
@@ -87,30 +107,17 @@ public class UserBusinessLogic {
     }
 
     /**
-     * Retrieves a user via email address.
+     * Retrieves a user by email address.
      *
-     * @param email the email address in search for
+     * @param email the email address to look up
      * @return an {@link Optional} containing the matching {@link User}, or empty if not found
      * @throws ValidationException if {@code email} is null or blank
-     * @throws DaoException        upon a database error
+     * @throws DaoException        if a database error occurs
      */
     public Optional<User> findByEmail(String email) throws ValidationException, DaoException {
-        String normalizedEmail = requireNonBlank(email, "Email is required").trim().toLowerCase();
-        return userDao.findByEmail(normalizedEmail);
-    }
-
-    /**
-     * The exception for requiring a non-blank data field.
-     * 
-     * @param value     the type of data in a field
-     * @param message   the exception message
-     * @return The exception depending on the conditions
-     * @throws ValidationException if data field is blank
-     */
-    private String requireNonBlank(String value, String message) throws ValidationException {
-        if (value == null || value.isBlank()) {
-            throw new ValidationException(message);
+        if (email == null || email.isBlank()) {
+            throw new ValidationException("Email is required");
         }
-        return value;
+        return userDao.findByEmail(email.trim().toLowerCase());
     }
 }
