@@ -9,7 +9,7 @@ import java.util.Optional;
  * 
  * @author Sam Corbett
  */
-public class UserDaoImpl {
+public class UserDaoImpl implements UserDao {
     
     public UserDaoImpl() {}
     
