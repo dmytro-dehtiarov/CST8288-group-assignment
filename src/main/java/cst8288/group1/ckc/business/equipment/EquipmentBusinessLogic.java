@@ -5,6 +5,9 @@
 package cst8288.group1.ckc.business.equipment;
 
 import cst8288.group1.ckc.business.ValidationException;
+import cst8288.group1.ckc.business.ledger.LedgerBusinessLogic;
+import cst8288.group1.ckc.business.maintenance.MaintenanceMonitor;
+import cst8288.group1.ckc.business.training.TrainingBusinessLogic;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAO;
@@ -25,6 +28,9 @@ public class EquipmentBusinessLogic {
     
     private final EquipmentDAO equipmentDAO;
     private final UsageSessionDAO usageSessionDAO;
+    private final LedgerBusinessLogic ledgerLogic;
+    private final TrainingBusinessLogic trainingLogic;
+    private final MaintenanceMonitor maintenanceMonitor;
     
     /**
      * Creates business logic using the supplied equipment and session DAOs.
@@ -32,9 +38,12 @@ public class EquipmentBusinessLogic {
      * @param equipmentDAO the equipment data access object
      * @param usageSessionDAO the usage session data access object
      */
-    public EquipmentBusinessLogic(EquipmentDAO equipmentDAO, UsageSessionDAO usageSessionDAO) {
+    public EquipmentBusinessLogic(EquipmentDAO equipmentDAO, UsageSessionDAO usageSessionDAO, LedgerBusinessLogic ledgerLogic, TrainingBusinessLogic trainingLogic, MaintenanceMonitor maintenanceMonitor) {
         this.equipmentDAO = equipmentDAO;
         this.usageSessionDAO = usageSessionDAO;
+        this.ledgerLogic = ledgerLogic;
+        this.trainingLogic = trainingLogic;
+        this.maintenanceMonitor = maintenanceMonitor;
     }
     
     /**
