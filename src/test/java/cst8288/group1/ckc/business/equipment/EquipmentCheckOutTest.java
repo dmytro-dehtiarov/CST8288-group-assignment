@@ -7,6 +7,7 @@ import cst8288.group1.ckc.business.ledger.LedgerBusinessLogic;
 import cst8288.group1.ckc.business.maintenance.MaintenanceMonitor;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAO;
+import cst8288.group1.ckc.dataaccess.ledger.TransactionDao;
 import cst8288.group1.ckc.transferobjects.enums.AlertReason;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
@@ -17,6 +18,7 @@ import cst8288.group1.ckc.transferobjects.ledger.Transaction;
 import cst8288.group1.ckc.transferobjects.maintenance.MaintenanceAlert;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -132,7 +134,14 @@ class EquipmentCheckOutTest {
         BigDecimal minutes;
         BigDecimal rate;
         String description;
-        FakeLedger() { super(null); }
+        FakeLedger() {
+            super(new TransactionDao() {
+                public Transaction add(Transaction transaction) { throw new UnsupportedOperationException("Unexpected DAO call"); }
+                public Transaction findById(int transactionId) { throw new UnsupportedOperationException("Unexpected DAO call"); }
+                public List<Transaction> findByUser(int userId) { throw new UnsupportedOperationException("Unexpected DAO call"); }
+                public List<Transaction> findByUserAndMonth(int userId, YearMonth month) { throw new UnsupportedOperationException("Unexpected DAO call"); }
+            });
+        }
         @Override
         public Transaction record(int userId, TransactionSource source, BigDecimal minutes,
                 BigDecimal rate, String description) {
