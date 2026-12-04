@@ -6,9 +6,15 @@ import cst8288.group1.ckc.dataaccess.ledger.TransactionDao;
 import cst8288.group1.ckc.transferobjects.enums.TransactionSource;
 import cst8288.group1.ckc.transferobjects.enums.TransactionType;
 import cst8288.group1.ckc.transferobjects.ledger.Transaction;
+
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 /**
  * The member ledger. Every credit and debit in the application goes through {@link #record};
@@ -18,7 +24,12 @@ import java.util.List;
  */
 public class LedgerBusinessLogic {
 
+    private static final BigDecimal TRAINING_RATE_PER_HOUR = new BigDecimal("20.00");
+    private static final BigDecimal MAINTENANCE_RATE_PER_HOUR = new BigDecimal("15.00");
+    private static final int MAX_DESCRIPTION_LENGTH = 255;
+
     private final TransactionDao transactionDao;
+    private final Map<TransactionSource, CreditStrategy> strategies = new EnumMap<>(TransactionSource.class);
 
     /**
      * Creates the ledger.
@@ -26,7 +37,12 @@ public class LedgerBusinessLogic {
      * @param dao storage for transactions
      */
     public LedgerBusinessLogic(TransactionDao dao) {
-        this.transactionDao = dao;
+        this.transactionDao = Objects.requireNonNull(dao, "dao");
+        strategies.put(TransactionSource.DONATION, new PerUnitStrategy(TransactionType.CREDIT));
+        strategies.put(TransactionSource.CONSUMABLE_USE, new PerUnitStrategy(TransactionType.DEBIT));
+        strategies.put(TransactionSource.EQUIPMENT_USE, new HourlyStrategy(TransactionType.DEBIT));
+        strategies.put(TransactionSource.TRAINING, new FixedHourlyStrategy(TransactionType.CREDIT, TRAINING_RATE_PER_HOUR));
+        strategies.put(TransactionSource.MAINTENANCE, new FixedHourlyStrategy(TransactionType.CREDIT, MAINTENANCE_RATE_PER_HOUR));
     }
 
     /**
@@ -55,8 +71,26 @@ public class LedgerBusinessLogic {
     public Transaction record(int userId, TransactionSource source, BigDecimal units,
                               BigDecimal unitRate, String description)
             throws ValidationException, DaoException {
-        // TEMPORARY: returns an unsaved transaction until the ledger logic is implemented (#15)
-        return new Transaction(userId, TransactionType.CREDIT, source, BigDecimal.ZERO, description);
+        if (units == null || units.signum() <= 0) {
+            throw new ValidationException("Units must be more than 0");
+        }
+        CreditStrategy strategy = strategies.get(source);
+        if (strategy == null) {
+            throw new IllegalArgumentException(source + " is not recorded from units");
+        }
+
+        BigDecimal amount = strategy.amount(units, unitRate).setScale(2, RoundingMode.HALF_UP);
+        if (amount.signum() == 0) {
+            throw new ValidationException("The amount is too small to record");
+        }
+
+        return transactionDao.add(new Transaction(
+                userId,
+                strategy.type(),
+                source,
+                amount,
+                shortenDesc(description)
+        ));
     }
 
     /**
@@ -67,7 +101,9 @@ public class LedgerBusinessLogic {
      * @throws DaoException if reading fails
      */
     public BigDecimal getBalance(int userId) throws DaoException {
-        return BigDecimal.ZERO; // TEMPORARY until #15
+        List<Transaction> transactions = transactionDao.findByUser(userId);
+
+        return sumTransactions(transactions);
     }
 
     /**
@@ -79,7 +115,7 @@ public class LedgerBusinessLogic {
      * @throws DaoException if reading fails
      */
     public List<Transaction> getStatement(int userId, YearMonth month) throws DaoException {
-        return List.of(); // TEMPORARY until #15
+        return transactionDao.findByUserAndMonth(userId, month);
     }
 
     /**
@@ -93,6 +129,38 @@ public class LedgerBusinessLogic {
      * @throws DaoException if reading fails
      */
     public BigDecimal getAmountToSettle(int userId, YearMonth month) throws DaoException {
-        return BigDecimal.ZERO; // TEMPORARY until #15
+        LocalDateTime nextMonthStart = month.plusMonths(1).atDay(1).atStartOfDay();
+        List<Transaction> upToMonthEnd = transactionDao.findByUser(userId).stream()
+                .filter(t -> t.createdAt().isBefore(nextMonthStart))
+                .toList();
+
+        BigDecimal balance = sumTransactions(upToMonthEnd);
+        if (balance.signum() >= 0) {
+            return BigDecimal.ZERO;
+        }
+        return balance.negate();
+    }
+
+    private static BigDecimal signed(Transaction transaction) {
+        return switch (transaction.type()) {
+            case CREDIT, PAYMENT -> transaction.amount();
+            case DEBIT -> transaction.amount().negate();
+        };
+    }
+
+    private static BigDecimal sumTransactions(List<Transaction> transactions) {
+        BigDecimal balance = BigDecimal.ZERO;
+
+        for (Transaction transaction : transactions) {
+            balance = balance.add(signed(transaction));
+        }
+        return balance;
+    }
+
+    private static String shortenDesc(String description) {
+        if (description == null || description.length() < MAX_DESCRIPTION_LENGTH) {
+            return description;
+        }
+        return description.substring(0, MAX_DESCRIPTION_LENGTH);
     }
 }
