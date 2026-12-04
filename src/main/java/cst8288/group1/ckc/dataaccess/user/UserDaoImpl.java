@@ -1,6 +1,5 @@
 package cst8288.group1.ckc.dataaccess.user;
 
-import cst8288.group1.ckc.business.user.UserFactory;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.DataSource;
 import cst8288.group1.ckc.transferobjects.enums.Role;
@@ -20,8 +19,8 @@ import java.util.Optional;
  *
  * <p>Every method obtains the shared connection from {@link DataSource#INSTANCE} and must not close
  * it; only its own {@link PreparedStatement} and {@link ResultSet} are closed. Rows are hydrated
- * into the appropriate {@link User} subtype ({@code User}, {@code Trainer}, or {@code KitchenTech})
- * via {@link UserFactory}. Every {@link SQLException} is wrapped in a {@link DaoException}.</p>
+ * directly into the appropriate {@link User} subtype ({@code User}, {@code Trainer}, or
+ * {@code KitchenTech}). Every {@link SQLException} is wrapped in a {@link DaoException}.</p>
  *
  * @author Sam Corbett
  */
@@ -34,27 +33,6 @@ public class UserDaoImpl implements UserDao {
             "SELECT " + COLUMNS + " FROM users WHERE user_id = ?";
     private static final String SELECT_BY_EMAIL_SQL =
             "SELECT " + COLUMNS + " FROM users WHERE email = ?";
-
-    private final UserFactory userFactory;
-
-    /**
-     * Creates the DAO using a default {@link UserFactory} instance.
-     *
-     * @author Sam Corbett
-     */
-    public UserDaoImpl() {
-        this(new UserFactory());
-    }
-
-    /**
-     * Creates the DAO with a provided {@link UserFactory} for hydrating user entities.
-     *
-     * @param userFactory factory used to instantiate the appropriate {@link User} subtype from rows
-     * @author Sam Corbett
-     */
-    public UserDaoImpl(UserFactory userFactory) {
-        this.userFactory = userFactory;
-    }
 
     /**
      * Inserts a new user into the {@code users} table.
