@@ -34,10 +34,13 @@ public class EquipmentBusinessLogic {
     private final MaintenanceMonitor maintenanceMonitor;
     
     /**
-     * Creates business logic using the supplied equipment and session DAOs.
+     * Creates business logic using the supplied dependencies.
      *
      * @param equipmentDAO the equipment data access object
      * @param usageSessionDAO the usage session data access object
+     * @param ledgerLogic the ledger business logic
+     * @param trainingLogic the training business logic
+     * @param maintenanceMonitor the maintenance monitor
      */
     public EquipmentBusinessLogic(EquipmentDAO equipmentDAO, UsageSessionDAO usageSessionDAO, LedgerBusinessLogic ledgerLogic, TrainingBusinessLogic trainingLogic, MaintenanceMonitor maintenanceMonitor) {
         this.equipmentDAO = equipmentDAO;
