@@ -1,6 +1,7 @@
 package cst8288.group1.ckc.dataaccess.user;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,6 +18,7 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,7 +42,8 @@ class UserDaoImplTest extends DatabaseTest {
 
     @Test
     void addReturnsTheNewIdAndFindByIdReadsEveryColumn() throws DaoException {
-        int id = dao.add(new Trainer("Tara Nguyen", "tara@ckc.test", "hash-1"));
+        Trainer trainer = new Trainer("Tara Nguyen", "tara@ckc.test", "hash-1");
+        int id = dao.add(trainer);
 
         Optional<User> found = dao.findById(id);
 
@@ -52,18 +55,33 @@ class UserDaoImplTest extends DatabaseTest {
         assertEquals("tara@ckc.test", user.getEmail());
         assertEquals("hash-1", user.getPasswordHash());
         assertEquals(Role.TRAINER, user.getRole());
-        assertNotNull(user.getCreatedAt());   // filled in by the database default
+        assertNotNull(user.getCreatedAt());
+        assertEquals(
+                trainer.getCreatedAt().truncatedTo(ChronoUnit.SECONDS),
+                user.getCreatedAt().truncatedTo(ChronoUnit.SECONDS));
+    }
+
+    @Test
+    void addPersistsExplicitCreatedAt() throws DaoException {
+        LocalDateTime createdAt = LocalDateTime.of(2026, 11, 15, 14, 30, 0);
+        User user = new User(null, "Alice Martin", "alice@ckc.test", "hash-1", Role.MEMBER, createdAt);
+
+        int id = dao.add(user);
+        User found = dao.findById(id).orElseThrow();
+
+        assertEquals(createdAt, found.getCreatedAt());
     }
 
     @Test
     void addDoesNotChangeTheGivenUser() throws DaoException {
         User user = new User("Alice Martin", "alice@ckc.test", "hash-1", Role.MEMBER);
+        LocalDateTime originalCreatedAt = user.getCreatedAt();
 
         int id = dao.add(user);
 
         assertTrue(id > 0);
         assertNull(user.getUserId());
-        assertNull(user.getCreatedAt());
+        assertEquals(originalCreatedAt, user.getCreatedAt());
     }
 
     @Test
@@ -82,6 +100,14 @@ class UserDaoImplTest extends DatabaseTest {
         int id = dao.add(user);
 
         assertEquals(Role.MEMBER, dao.findById(id).orElseThrow().getRole());
+    }
+
+    @Test
+    void addThrowsWhenCreatedAtIsNull() {
+        User user = new User("Alice Martin", "alice@ckc.test", "hash-1", Role.MEMBER);
+        user.setCreatedAt(null);
+
+        assertThrows(DaoException.class, () -> dao.add(user));
     }
 
     @Test
@@ -113,7 +139,7 @@ class UserDaoImplTest extends DatabaseTest {
 
         User found = dao.findById(id).orElseThrow();
 
-        assertTrue(found instanceof Trainer);
+        assertInstanceOf(Trainer.class, found);
         assertTrue(found.canScheduleTraining());
     }
 
@@ -123,7 +149,7 @@ class UserDaoImplTest extends DatabaseTest {
 
         User found = dao.findById(id).orElseThrow();
 
-        assertTrue(found instanceof KitchenTech);
+        assertInstanceOf(KitchenTech.class, found);
         assertTrue(found.canRegisterEquipment());
     }
 
@@ -157,7 +183,7 @@ class UserDaoImplTest extends DatabaseTest {
 
         assertEquals(techId, found.getUserId());
         assertEquals("Ken Okafor", found.getName());
-        assertTrue(found instanceof KitchenTech);
+        assertInstanceOf(KitchenTech.class, found);
     }
 
     @Test
