@@ -59,6 +59,28 @@ class EquipmentActionsTest extends DatabaseTest {
         assertEquals(EquipmentCategory.values().length, ((EquipmentCategory[]) attributes.get("categories")).length);
     }
 
+    @Test
+    void sessionsPageLoadsEmptySessionsAndCategories() throws Exception {
+        Map<String, Object> attributes = new HashMap<>();
+        assertEquals("equipment/sessions", EquipmentSessionActions.sessions(request(Map.of(), attributes), null));
+        assertTrue(((List<?>) attributes.get("activeSessions")).isEmpty());
+        assertTrue(((Map<?, ?>) attributes.get("equipmentCategories")).isEmpty());
+    }
+
+    @Test
+    void invalidCheckInAndCheckoutReloadSessionsWithErrors() throws Exception {
+        Map<String, Object> attributes = new HashMap<>();
+        assertEquals("equipment/sessions", EquipmentSessionActions.checkIn(
+                request(Map.of("equipmentId", "bad"), attributes), null));
+        assertEquals("Equipment id must be a whole number", attributes.get("error"));
+        assertTrue(((List<?>) attributes.get("activeSessions")).isEmpty());
+
+        attributes.clear();
+        assertEquals("equipment/sessions", EquipmentSessionActions.checkOut(
+                request(Map.of("sessionId", "bad"), attributes), null));
+        assertEquals("Session id must be a whole number", attributes.get("error"));
+        assertTrue(((List<?>) attributes.get("activeSessions")).isEmpty());
+    }
     private static Map<String, String> validFields() {
         return new HashMap<>(Map.of("assetTag", "OVN-123", "make", "Rational", "model", "iCombi",
                 "category", "OVEN", "creditRatePerHour", "12.50", "maintenanceThresholdHours", "500"));

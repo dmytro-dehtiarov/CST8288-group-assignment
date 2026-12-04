@@ -21,6 +21,14 @@ class EquipmentRoutesTest {
     }
 
     @Test
+    void sessionRoutesUseExpectedMethods() {
+        assertNotNull(Routes.find("GET", "/equipment/sessions"));
+        assertNotNull(Routes.find("POST", "/equipment/checkin"));
+        assertNotNull(Routes.find("POST", "/equipment/checkout"));
+        assertNull(Routes.find("GET", "/equipment/checkin"));
+        assertNull(Routes.find("GET", "/equipment/checkout"));
+    }
+    @Test
     void registrationDoesNotAcceptDelete() {
         assertNull(Routes.find("DELETE", "/equipment/register"));
     }
