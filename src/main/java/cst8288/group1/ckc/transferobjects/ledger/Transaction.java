@@ -9,9 +9,9 @@ import java.util.Objects;
 /**
  * One row of the member ledger: a credit, a debit or a payment.
  *
- * <p>Mirrors the {@code transactions} table. The database sets {@code transactionId} and
- * {@code createdAt} when the row is inserted, so a new transaction has the id 0 and no
- * creation time.</p>
+ * <p>Mirrors the {@code transactions} table. The database sets {@code transactionId}
+ * when the row is inserted, so a new transaction has the id 0.
+ * Creation time selected by Java</p>
  *
  * @param transactionId the database id; 0 before the transaction is saved
  * @param userId the member this transaction belongs to
@@ -41,10 +41,12 @@ public record Transaction(
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(amount, "amount");
+        Objects.requireNonNull(createdAt, "createdAt");
     }
 
     /**
-     * Creates a new transaction that is not saved yet; the database sets its id and creation time.
+     * Creates a new, unsaved transaction that happens now.
+     * Use the full constructor when the time must be chosen, for example in tests.
      *
      * @param userId the member this transaction belongs to
      * @param type whether the amount adds to or removes from the balance
@@ -55,6 +57,6 @@ public record Transaction(
      */
     public Transaction(int userId, TransactionType type, TransactionSource source,
                        BigDecimal amount, String description) {
-        this(0, userId, type, source, amount, description, null);
+        this(0, userId, type, source, amount, description, LocalDateTime.now());
     }
 }

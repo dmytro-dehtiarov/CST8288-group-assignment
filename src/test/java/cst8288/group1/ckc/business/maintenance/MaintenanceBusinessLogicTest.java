@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.business.ledger.LedgerBusinessLogic;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
+import cst8288.group1.ckc.dataaccess.ledger.TransactionDao;
 import cst8288.group1.ckc.dataaccess.maintenance.MaintenanceAlertDao;
 import cst8288.group1.ckc.dataaccess.maintenance.MaintenanceTaskDao;
 import cst8288.group1.ckc.transferobjects.enums.AlertReason;
@@ -729,7 +730,7 @@ class MaintenanceBusinessLogicTest {
         private List<Transaction> statement = List.of();
 
         RecordingLedger() {
-            super(null);
+            super(new UnusedTransactionDao());
         }
 
         @Override
@@ -743,6 +744,18 @@ class MaintenanceBusinessLogicTest {
         public List<Transaction> getStatement(int userId, YearMonth month) {
             statementRequests.add(userId + "@" + month);
             return statement;
+        }
+    }
+
+    /**
+     * Need face TransactionDao, otherwise will throw nullpointer
+     */
+    private static final class UnusedTransactionDao implements TransactionDao {
+        @Override public Transaction add(Transaction t) { throw new UnsupportedOperationException(); }
+        @Override public Transaction findById(int id) { throw new UnsupportedOperationException(); }
+        @Override public List<Transaction> findByUser(int userId) { throw new UnsupportedOperationException(); }
+        @Override public List<Transaction> findByUserAndMonth(int userId, YearMonth month) {
+            throw new UnsupportedOperationException();
         }
     }
 }
