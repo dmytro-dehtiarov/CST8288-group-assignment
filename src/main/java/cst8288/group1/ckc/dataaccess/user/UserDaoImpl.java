@@ -28,7 +28,7 @@ public class UserDaoImpl implements UserDao {
 
     private static final String COLUMNS = "user_id, name, email, password_hash, role, created_at";
     private static final String INSERT_SQL =
-            "INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, ?)";
+            "INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)";
     private static final String SELECT_BY_ID_SQL =
             "SELECT " + COLUMNS + " FROM users WHERE user_id = ?";
     private static final String SELECT_BY_EMAIL_SQL =
@@ -58,6 +58,7 @@ public class UserDaoImpl implements UserDao {
                 ps.setString(2, user.getEmail());
                 ps.setString(3, user.getPasswordHash());
                 ps.setString(4, (user.getRole() != null ? user.getRole() : Role.MEMBER).name());
+                ps.setObject(5, user.getCreatedAt());
 
                 int affectedRows = ps.executeUpdate();
                 if (affectedRows == 0) {
@@ -150,8 +151,6 @@ public class UserDaoImpl implements UserDao {
             case KITCHEN_TECH -> new KitchenTech(userId, name, email, passwordHash, createdAt);
             case MEMBER -> new User(userId, name, email, passwordHash, role, createdAt);
         };
-        user.setUserId(userId);
-        user.setCreatedAt(createdAt);
         return user;
     }
 }

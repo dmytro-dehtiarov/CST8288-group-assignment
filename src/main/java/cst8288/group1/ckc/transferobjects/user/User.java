@@ -45,6 +45,7 @@ public class User implements Serializable {
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = (role != null) ? role : Role.MEMBER;
+        this.createdAt = LocalDateTime.now();
     }
     
     /**

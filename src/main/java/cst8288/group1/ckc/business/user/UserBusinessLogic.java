@@ -3,7 +3,6 @@ package cst8288.group1.ckc.business.user;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.user.UserDao;
-import cst8288.group1.ckc.dataaccess.user.UserDaoImpl;
 import cst8288.group1.ckc.transferobjects.enums.Role;
 import cst8288.group1.ckc.transferobjects.user.User;
 import java.util.Optional;

@@ -43,7 +43,7 @@ public class Trainer extends User {
      * @param createdAt     account creation timestamp
      */
     public Trainer(Integer userId, String name, String email, String passwordHash, LocalDateTime createdAt) {
-        super(name, email, passwordHash, Role.TRAINER);
+        super(userId, name, email, passwordHash, Role.TRAINER, createdAt);
     }
     
     /**
