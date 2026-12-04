@@ -128,6 +128,51 @@ class LedgerBusinessLogicTest {
     }
 
     @Test
+    void recordsPaymentAsSettlementPayment() throws Exception {
+        FakeTransactionDao dao = new FakeTransactionDao();
+        LedgerBusinessLogic ledger = new LedgerBusinessLogic(dao);
+
+        Transaction payment = ledger.pay(USER_ID, new BigDecimal("25.00"));
+
+        assertEquals(TransactionType.PAYMENT, payment.type());
+        assertEquals(TransactionSource.SETTLEMENT, payment.source());
+        assertAmount("25.00", payment.amount());
+        assertEquals(payment, dao.transactions.getFirst());
+    }
+
+    @Test
+    void overpaymentRemainsAsPositiveBalance() throws Exception {
+        FakeTransactionDao dao = new FakeTransactionDao();
+        dao.transactions.add(transaction(USER_ID, TransactionType.DEBIT, TransactionSource.EQUIPMENT_USE,
+                "10.00", LocalDateTime.of(2025, 1, 1, 0, 0)));
+        LedgerBusinessLogic ledger = new LedgerBusinessLogic(dao);
+
+        ledger.pay(USER_ID, new BigDecimal("25.00"));
+
+        assertAmount("15.00", ledger.getBalance(USER_ID));
+    }
+
+    @Test
+    void payRejectsZeroAmount() {
+        LedgerBusinessLogic ledger = new LedgerBusinessLogic(new FakeTransactionDao());
+
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> ledger.pay(USER_ID, BigDecimal.ZERO));
+
+        assertEquals("Payment must be more than 0", exception.getMessage());
+    }
+
+    @Test
+    void payRejectsAmountWithMoreThanTwoDecimals() {
+        LedgerBusinessLogic ledger = new LedgerBusinessLogic(new FakeTransactionDao());
+
+        ValidationException exception = assertThrows(ValidationException.class,
+                () -> ledger.pay(USER_ID, new BigDecimal("10.005")));
+
+        assertEquals("Payments can have at most 2 decimals", exception.getMessage());
+    }
+
+    @Test
     void getBalanceAddsCreditsAndPaymentsAndSubtractsDebits() throws Exception {
         FakeTransactionDao dao = new FakeTransactionDao();
         dao.transactions.add(transaction(USER_ID, TransactionType.CREDIT, TransactionSource.DONATION, "10.00",

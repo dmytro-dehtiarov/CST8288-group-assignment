@@ -65,18 +65,20 @@ public class LedgerBusinessLogic {
      * @param unitRate the price of one unit, or {@code null} where the table says so
      * @param description a short note for the statement, for example "Session 3: OVN-001"
      * @return the saved transaction
-     * @throws ValidationException if units are not positive or a required rate is missing
+     * @throws ValidationException if units are not positive or a required rate is missing, or amount
+     * rounds to 0
      * @throws DaoException if saving fails
      */
     public Transaction record(int userId, TransactionSource source, BigDecimal units,
                               BigDecimal unitRate, String description)
             throws ValidationException, DaoException {
+        Objects.requireNonNull(source, "source");
         if (units == null || units.signum() <= 0) {
             throw new ValidationException("Units must be more than 0");
         }
         CreditStrategy strategy = strategies.get(source);
         if (strategy == null) {
-            throw new IllegalArgumentException(source + " is not recorded from units");
+            throw new IllegalArgumentException("No amount rule for " + source + "; use pay() for payments");
         }
 
         BigDecimal amount = strategy.amount(units, unitRate).setScale(2, RoundingMode.HALF_UP);
@@ -139,6 +141,34 @@ public class LedgerBusinessLogic {
             return BigDecimal.ZERO;
         }
         return balance.negate();
+    }
+
+    /**
+     * Records a payment. Payments are simulated: no payment details are collected.
+     * A member can pay any amount; anything above what they owe stays as credit.
+     *
+     * @param userId the member who pays
+     * @param amount the amount paid, more than 0 with at most 2 decimals
+     * @return the saved payment
+     * @throws ValidationException if the amount is not positive or has more than 2 decimals
+     * @throws DaoException if saving fails
+     */
+    public Transaction pay(int userId, BigDecimal amount)
+            throws ValidationException, DaoException {
+        if (amount == null || amount.signum() <= 0) {
+            throw new ValidationException("Payment must be more than 0");
+        }
+        if (amount.scale() > 2) {
+            throw new ValidationException("Payments can have at most 2 decimals");
+        }
+
+        return transactionDao.add(new Transaction(
+                userId,
+                TransactionType.PAYMENT,
+                TransactionSource.SETTLEMENT,
+                amount,
+                "Payment"
+        ));
     }
 
     private static BigDecimal signed(Transaction transaction) {
