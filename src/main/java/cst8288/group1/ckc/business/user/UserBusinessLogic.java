@@ -25,13 +25,6 @@ public class UserBusinessLogic {
     private final UserFactory userFactory;
 
     /**
-     * Default constructor wiring {@link UserDaoImpl} and {@link UserFactory}.
-     */
-    public UserBusinessLogic() {
-        this(new UserDaoImpl(), new UserFactory());
-    }
-
-    /**
      * Constructs {@code UserBusinessLogic} with explicit dependencies.
      *
      * @param userDao     data access implementation for users

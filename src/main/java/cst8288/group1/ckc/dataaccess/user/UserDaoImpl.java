@@ -4,6 +4,8 @@ import cst8288.group1.ckc.business.user.UserFactory;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.DataSource;
 import cst8288.group1.ckc.transferobjects.enums.Role;
+import cst8288.group1.ckc.transferobjects.user.KitchenTech;
+import cst8288.group1.ckc.transferobjects.user.Trainer;
 import cst8288.group1.ckc.transferobjects.user.User;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -158,13 +160,20 @@ public class UserDaoImpl implements UserDao {
      * @throws SQLException if any column cannot be read from the result set
      */
     private User mapRow(ResultSet rs) throws SQLException {
-        int userId = rs.getInt("user_id");
+        Integer userId = rs.getInt("user_id");
         String name = rs.getString("name");
         String email = rs.getString("email");
         String passwordHash = rs.getString("password_hash");
         Role role = Role.valueOf(rs.getString("role"));
         LocalDateTime createdAt = rs.getObject("created_at", LocalDateTime.class);
 
-        return userFactory.createUser(role, userId, name, email, passwordHash, createdAt);
+        User user = switch (role) {
+            case TRAINER -> new Trainer(userId, name, email, passwordHash, createdAt);
+            case KITCHEN_TECH -> new KitchenTech(userId, name, email, passwordHash, createdAt);
+            case MEMBER -> new User(userId, name, email, passwordHash, role, createdAt);
+        };
+        user.setUserId(userId);
+        user.setCreatedAt(createdAt);
+        return user;
     }
 }
