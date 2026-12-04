@@ -1,6 +1,7 @@
 package cst8288.group1.ckc.presentation;
 
 import cst8288.group1.ckc.presentation.ledger.LedgerActions;
+import cst8288.group1.ckc.presentation.maintenance.MaintenanceActions;
 import cst8288.group1.ckc.presentation.training.TrainingActions;
 
 import java.util.HashMap;
@@ -29,6 +30,11 @@ public final class Routes {
         add("POST", "/training/schedule", TrainingActions::schedule);
         // ---- equipment
         // ---- maintenance
+        add("GET", "/maintenance", MaintenanceActions::list);
+        add("POST", "/maintenance/schedule", MaintenanceActions::schedule);
+        add("POST", "/maintenance/take", MaintenanceActions::take);
+        add("POST", "/maintenance/complete", MaintenanceActions::complete);
+        add("GET", "/maintenance/report", MaintenanceActions::report);
     }
 
     private Routes() { }
