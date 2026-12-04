@@ -275,13 +275,21 @@ public class EquipmentBusinessLogic {
     }
     
     /**
-     * Finds an active usage session for a user. This method currently returns
-     * a new placeholder session without querying the DAO.
+     * Retrieves all equipment.
      *
-     * @param userId the id of the user whose active session to find
-     * @return a new placeholder usage session
+     * @return the list of equipment, or an empty list if none exists
+     * @throws DaoException if the lookup fails
+     */
+    public List<EquipmentDTO> getAllEquipment() throws DaoException {
+        return equipmentDAO.getAllEquipment();
+    }
+    /**
+     * Finds the active usage sessions for a user.
+     *
+     * @param userId the id of the user whose active sessions to find
+     * @return the list of active usage sessions, or an empty list if there are none
      * @throws ValidationException if validation fails
-     * @throws DaoException if the lookup
+     * @throws DaoException if the lookup fails
      */
     public List<UsageSessionDTO> findActiveSession(int userId) throws ValidationException, DaoException {
         return usageSessionDAO.findActiveSessionByUserId(userId);
