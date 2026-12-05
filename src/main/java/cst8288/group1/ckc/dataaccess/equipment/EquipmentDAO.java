@@ -7,6 +7,7 @@ package cst8288.group1.ckc.dataaccess.equipment;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -72,6 +73,17 @@ public interface EquipmentDAO {
      * @throws DaoException if the service time cannot be recorded or the equipment does not exist
      */
     public void markServiced(int id, LocalDateTime serviceTime) throws DaoException;
+    
+    
+    /**
+     * Retrieves and builds equipment status lines for the equipment status report.
+     * Each line contains equipment details, the current user, elapsed time,
+     * and consumables used.
+     *
+     * @return the list of equipment status lines for the report
+     * @throws DaoException if the report data cannot be retrieved
+     */
+    public List<EquipmentStatusLineDTO> getStatusReport() throws DaoException;
     
     
 }
