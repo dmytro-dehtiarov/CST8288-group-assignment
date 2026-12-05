@@ -4,11 +4,16 @@ import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
 import cst8288.group1.ckc.presentation.FormParams;
+import cst8288.group1.ckc.transferobjects.enums.Role;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
+import cst8288.group1.ckc.transferobjects.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Maintenance pages: open alerts and tasks, scheduling, taking and completing tasks, and the
@@ -125,19 +130,30 @@ public final class MaintenanceActions {
     }
 
     /**
-     * Shows the activity report: the credits the current Kitchen-Tech earned in a month, by source.
+     * Shows the activity report in three parts: the credits the current Kitchen-Tech earned in a
+     * month by source, the status of every piece of equipment, and the stock level of every
+     * consumable.
      *
-     * <p>Handles {@code GET /maintenance/report?month=2026-12}. The {@code month} parameter is
-     * optional and defaults to the current month. If it is not a valid year-month, the request
-     * receives an error message and the report uses the current month.</p>
+     * <p>Handles {@code GET /maintenance/report?month=2026-12}. Only Trainers and Kitchen-Techs may
+     * see the report: for any other viewer the request receives an error message and the view is
+     * shown without data. The {@code month} parameter is optional and defaults to the current month.
+     * If it is not a valid year-month, the request receives an error message and the report uses the
+     * current month. If the equipment status report fails validation, its message is shown and the
+     * equipment part is empty, so the rest of the report still shows.</p>
      *
      * @param request  the HTTP request
      * @param response the HTTP response
      * @return the activity report view
-     * @throws DaoException if reading the ledger transactions fails
+     * @throws DaoException if reading the viewer, the ledger transactions or the stock levels fails
      */
     public static String report(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        request.setAttribute("title", "Activity report");
+        if (!canSeeReport()) {
+            request.setAttribute("error", "Only Trainers and Kitchen-Techs can see the activity report");
+            return "maintenance/report";
+        }
+
         YearMonth currentMonth = YearMonth.now();
         String inputMonth = request.getParameter("month");
         if (inputMonth != null && !inputMonth.isBlank()) {
@@ -149,10 +165,37 @@ public final class MaintenanceActions {
             }
         }
 
-        request.setAttribute("title", "Activity report");
         request.setAttribute("month", currentMonth);
         request.setAttribute("report", AppServices.MAINTENANCE.getActivityReport(DEV_TECH_ID, currentMonth));
+
+        List<EquipmentStatusLineDTO> equipment;
+        try {
+            equipment = AppServices.EQUIPMENT.getStatusReport();
+        } catch (ValidationException e) {
+            // Shows the error and an empty equipment table instead of failing the page
+            request.setAttribute("error", e.getMessage());
+            equipment = List.of();
+        }
+        request.setAttribute("equipment", equipment);
+        request.setAttribute("stock", AppServices.INVENTORY.getInventoryReport());
         return "maintenance/report";
+    }
+
+    /**
+     * Tells whether the viewer may see the activity report: only Trainers and Kitchen-Techs may.
+     *
+     * @return {@code true} if the viewer is a Trainer or a Kitchen-Tech
+     * @throws DaoException if reading the viewer fails
+     */
+    private static boolean canSeeReport() throws DaoException {
+        // TEMPORARY: checks DEV_TECH_ID until the login filter puts the logged-in user in the session (#12)
+        try {
+            Optional<User> viewer = AppServices.USERS.findById(DEV_TECH_ID);
+            return viewer.isPresent()
+                    && (viewer.get().getRole() == Role.TRAINER || viewer.get().getRole() == Role.KITCHEN_TECH);
+        } catch (ValidationException e) {
+            return false;
+        }
     }
 
     /**
