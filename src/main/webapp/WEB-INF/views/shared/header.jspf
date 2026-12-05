@@ -11,6 +11,7 @@
   <a href="${pageContext.request.contextPath}/app/">Community Kitchen Co-op</a>
   <nav>
     <%-- Module links are added here as their pages appear; role checks come with login. --%>
+    <a href="${pageContext.request.contextPath}/app/inventory">Inventory</a>
     <a href="${pageContext.request.contextPath}/app/maintenance">Maintenance</a>
   </nav>
 </header>
