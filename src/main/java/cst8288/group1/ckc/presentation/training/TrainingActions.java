@@ -5,10 +5,13 @@ import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
 import cst8288.group1.ckc.presentation.FormParams;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
+import cst8288.group1.ckc.transferobjects.training.TrainingSession;
+import cst8288.group1.ckc.transferobjects.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.time.LocalDateTime;
+import java.util.*;
 
 /**
  * Presentation actions for scheduling training sessions.
@@ -59,11 +62,65 @@ public final class TrainingActions {
             int duration = FormParams.requireInt(request.getParameter("durationMinutes"), "Duration");
 
             AppServices.TRAINING.schedule(DEV_TRAINER_ID, title, category, scheduledAt, duration);
-            // TEMPORARY: Redirects back to the form until the sessions list page exists
-            return "redirect:/app/training/new?scheduled=1";
+            return "redirect:/app/training?scheduled=1";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
             return newSessionForm(request, response);
+        }
+    }
+
+    /**
+     * Shows the trainer's sessions. Sessions that have started get a form to record attendance.
+     *
+     * @param request  the HTTP request
+     * @param response the HTTP response
+     * @return the training list view
+     * @throws DaoException if reading fails
+     */
+    public static String list(HttpServletRequest request, HttpServletResponse response)
+            throws DaoException {
+        List<TrainingSession> sessionList = AppServices.TRAINING.getSessionsForTrainer(DEV_TRAINER_ID);
+        LocalDateTime now = LocalDateTime.now();
+
+        Map<Integer, Integer> attendeeCounts = new HashMap<>();
+        Set<Integer> startedIds = new HashSet<>();
+        for (TrainingSession session : sessionList) {
+            attendeeCounts.put(
+                    session.trainingId(),
+                    AppServices.TRAINING.getAttendance(session.trainingId()).size()
+            );
+            if (!session.scheduledAt().isAfter(now)) {
+                startedIds.add(session.trainingId());
+            }
+        }
+
+        request.setAttribute("title", "Training session");
+        request.setAttribute("sessions", sessionList);
+        request.setAttribute("attendeeCounts", attendeeCounts);
+        request.setAttribute("startedIds", startedIds);
+        return "training/list";
+    }
+
+    /**
+     * Records that a member attended a session, found by email.
+     *
+     * @param request  the HTTP request with trainingId and email
+     * @param response the HTTP response
+     * @return a redirect to the list, or the list with an error
+     * @throws DaoException if reading or saving fails
+     */
+    public static String recordAttendance(HttpServletRequest request, HttpServletResponse response)
+            throws DaoException {
+        try {
+            int trainingId = FormParams.requireInt(request.getParameter("trainingId"), "Training");
+            String email = FormParams.requireText(request.getParameter("email"), "Member email");
+            User member = AppServices.USERS.findByEmail(email)
+                    .orElseThrow(() -> new ValidationException("No member with email " + email));
+            AppServices.TRAINING.recordAttendance(DEV_TRAINER_ID, trainingId, member.getUserId());
+            return "redirect:/app/training?recorded=1";
+        } catch (ValidationException e) {
+            request.setAttribute("error", e.getMessage());
+            return list(request, response);
         }
     }
 }
