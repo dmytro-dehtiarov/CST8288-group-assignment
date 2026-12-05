@@ -83,6 +83,11 @@ class EquipmentStatusUpdaterTest {
      * Equipment DAO that records each status update as "equipmentId=status".
      */
     private static final class FakeEquipmentDao implements EquipmentDAO {
+        @Override
+        public java.util.List<cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO> getStatusReport() {
+            throw new UnsupportedOperationException("Not used by this test");
+        }
+
         private final List<String> statusUpdates = new ArrayList<>();
 
         @Override
