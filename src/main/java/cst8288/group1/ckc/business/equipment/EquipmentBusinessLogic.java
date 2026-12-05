@@ -6,6 +6,7 @@ package cst8288.group1.ckc.business.equipment;
 
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.business.ledger.LedgerBusinessLogic;
+import cst8288.group1.ckc.business.ledger.HourlyStrategy;
 import cst8288.group1.ckc.business.maintenance.DiagnosticsSource;
 import cst8288.group1.ckc.business.maintenance.MaintenanceMonitor;
 import cst8288.group1.ckc.business.training.TrainingBusinessLogic;
@@ -16,6 +17,7 @@ import cst8288.group1.ckc.transferobjects.enums.AlertReason;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.enums.TransactionSource;
+import cst8288.group1.ckc.transferobjects.enums.TransactionType;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentFaultRecord;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
@@ -191,7 +193,8 @@ public class EquipmentBusinessLogic {
     /**
      * Closes the user's active session, checks maintenance and records the usage charge.
      * A diagnostic fault leaves the equipment down for maintenance; a wear warning alone
-     * permits it to become available. Usage minutes can include fractions of a minute.
+     * permits it to become available. Billing uses a one-minute minimum and fractional
+     * minutes thereafter. Charges that round to zero are free.
      *
      * @param userId the id of the user who owns the session
      * @param sessionId the id of the usage session to close
@@ -211,7 +214,13 @@ public class EquipmentBusinessLogic {
             throw new ValidationException("Equipment does not exist in the system.");
         }
 
-        // Record one checkout time and use the same duration for the ledger.
+        // Calculate billing before changing the session or equipment.
+        BigDecimal rate = equipment.getCreditRatePerHour();
+        if (rate == null || rate.signum() < 0) {
+            throw new ValidationException("Equipment credit rate must be zero or greater.");
+        }
+
+        // Record one checkout time and preserve the actual session duration.
         LocalDateTime now = LocalDateTime.now();
         if (session.getCheckInAt() == null || !session.getCheckInAt().isBefore(now)) {
             throw new ValidationException("Session start time must be before checkout.");
@@ -220,6 +229,10 @@ public class EquipmentBusinessLogic {
         BigDecimal minutes = BigDecimal.valueOf(duration.getSeconds())
                 .add(BigDecimal.valueOf(duration.getNano(), 9))
                 .divide(BigDecimal.valueOf(60), 12, RoundingMode.HALF_UP);
+        BigDecimal billableMinutes = minutes.max(BigDecimal.ONE);
+        // Use the ledger strategy and rounding rule to identify free usage consistently.
+        boolean chargeable = rate.signum() > 0 && new HourlyStrategy(TransactionType.DEBIT)
+                .amount(billableMinutes, rate).setScale(2, RoundingMode.HALF_UP).signum() > 0;
         session.setCheckOutAt(now);
         usageSessionDAO.updateSession(session);
 
@@ -243,9 +256,11 @@ public class EquipmentBusinessLogic {
             equipmentDAO.updateStatus(equipmentId, EquipmentStatus.AVAILABLE);
         }
 
-        // The ledger calculates the debit from minutes and the equipment's hourly rate.
-        ledgerLogic.record(userId, TransactionSource.EQUIPMENT_USE, minutes,
-                equipment.getCreditRatePerHour(), "Session " + sessionId + ": " + equipment.getAssetTag());
+        // Free usage does not create a zero-value ledger transaction.
+        if (chargeable) {
+            ledgerLogic.record(userId, TransactionSource.EQUIPMENT_USE, billableMinutes,
+                    rate, "Session " + sessionId + ": " + equipment.getAssetTag());
+        }
     }
     
     /**

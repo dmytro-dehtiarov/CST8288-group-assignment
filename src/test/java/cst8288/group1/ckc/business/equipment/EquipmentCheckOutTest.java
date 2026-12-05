@@ -18,6 +18,8 @@ import cst8288.group1.ckc.transferobjects.ledger.Transaction;
 import cst8288.group1.ckc.transferobjects.maintenance.MaintenanceAlert;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.Duration;
+import java.math.RoundingMode;
 import java.time.YearMonth;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -31,7 +33,7 @@ class EquipmentCheckOutTest {
         assertEquals(EquipmentStatus.AVAILABLE, f.equipment.item.getStatus());
         assertEquals(7, f.ledger.userId);
         assertEquals(TransactionSource.EQUIPMENT_USE, f.ledger.source);
-        assertTrue(f.ledger.minutes.compareTo(BigDecimal.ZERO) > 0);
+        assertEquals(0, BigDecimal.ONE.compareTo(f.ledger.minutes));
         assertEquals(new BigDecimal("3.50"), f.ledger.rate);
         assertEquals("Session 42: OVEN-1", f.ledger.description);
     }
@@ -61,6 +63,72 @@ class EquipmentCheckOutTest {
         assertNull(f.sessions.saved);
         assertEquals(EquipmentStatus.IN_USE, f.equipment.item.getStatus());
         assertNull(f.ledger.source);
+    }
+
+    @Test
+    void billsActualFractionalMinutesAboveMinimum() throws Exception {
+        Fixture f = new Fixture(null);
+        f.sessions.session.setCheckInAt(LocalDateTime.now().minusSeconds(90));
+        f.logic.checkOut(7, 42);
+        Duration actual = Duration.between(f.sessions.session.getCheckInAt(), f.sessions.saved.getCheckOutAt());
+        BigDecimal expected = BigDecimal.valueOf(actual.getSeconds())
+                .add(BigDecimal.valueOf(actual.getNano(), 9))
+                .divide(BigDecimal.valueOf(60), 12, RoundingMode.HALF_UP);
+        assertEquals(0, expected.compareTo(f.ledger.minutes));
+    }
+
+    @Test
+    void usageRoundingToZeroIsFreeAndStillClosesSession() throws Exception {
+        for (String rate : List.of("0.00", "0.29")) {
+            Fixture f = new Fixture(null);
+            f.equipment.item.setCreditRatePerHour(new BigDecimal(rate));
+            f.logic.checkOut(7, 42);
+            assertNotNull(f.sessions.saved.getCheckOutAt());
+            assertEquals(EquipmentStatus.AVAILABLE, f.equipment.item.getStatus());
+            assertNull(f.ledger.source);
+        }
+    }
+
+    @Test
+    void halfCentChargeRoundsUpAndIsRecorded() throws Exception {
+        Fixture f = new Fixture(null);
+        f.equipment.item.setCreditRatePerHour(new BigDecimal("0.30"));
+        f.logic.checkOut(7, 42);
+        assertEquals(TransactionSource.EQUIPMENT_USE, f.ledger.source);
+        assertEquals(0, BigDecimal.ONE.compareTo(f.ledger.minutes));
+    }
+
+    @Test
+    void invalidRateIsRejectedBeforeClosingSession() {
+        Fixture f = new Fixture(null);
+        f.equipment.item.setCreditRatePerHour(new BigDecimal("-1"));
+        assertThrows(ValidationException.class, () -> f.logic.checkOut(7, 42));
+        assertNull(f.sessions.saved);
+        assertEquals(EquipmentStatus.IN_USE, f.equipment.item.getStatus());
+    }
+
+    @Test
+    void realLedgerRecordsRoundedMinimumCharge() throws Exception {
+        Fixture f = new Fixture(null);
+        f.equipment.item.setCreditRatePerHour(new BigDecimal("2.00"));
+        Transaction[] saved = new Transaction[1];
+        TransactionDao dao = new TransactionDao() {
+            public Transaction add(Transaction transaction) { saved[0] = transaction; return transaction; }
+            public Transaction findById(int id) { throw new UnsupportedOperationException(); }
+            public List<Transaction> findByUser(int id) { throw new UnsupportedOperationException(); }
+            public List<Transaction> findByUserAndMonth(int id, YearMonth month) { throw new UnsupportedOperationException(); }
+        };
+        MaintenanceMonitor monitor = new MaintenanceMonitor() {
+            @Override
+            public List<MaintenanceAlert> checkEquipment(int id, double hours, int threshold, String details) {
+                return List.of();
+            }
+        };
+        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(
+                f.equipment, f.sessions, new LedgerBusinessLogic(dao), null, monitor);
+        logic.checkOut(7, 42);
+        assertNotNull(saved[0]);
+        assertEquals(0, new BigDecimal("0.03").compareTo(saved[0].amount()));
     }
 
     private static class Fixture {
