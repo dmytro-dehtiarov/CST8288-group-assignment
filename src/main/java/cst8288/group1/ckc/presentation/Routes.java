@@ -32,9 +32,12 @@ public final class Routes {
         add("GET", "/inventory/report", InventoryActions::report);
         // ---- ledger
         add("GET", "/ledger/statement", LedgerActions::statement);
+        add("POST", "/ledger/pay", LedgerActions::pay);
         // ---- training
         add("GET", "/training/new", TrainingActions::newSessionForm);
         add("POST", "/training/schedule", TrainingActions::schedule);
+        add("GET", "/training", TrainingActions::list);
+        add("POST", "/training/attendance", TrainingActions::recordAttendance);
         // ---- equipment
         add("GET", "/equipment/register", EquipmentActions::registrationForm);
         add("POST", "/equipment/register", EquipmentActions::register);

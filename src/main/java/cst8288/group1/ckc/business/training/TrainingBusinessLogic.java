@@ -131,4 +131,26 @@ public class TrainingBusinessLogic {
                     "Training " + trainingId + ": " + session.title());
         }
     }
+
+    /**
+     * Returns a trainer's sessions, oldest first.
+     *
+     * @param trainerId the trainer
+     * @return the sessions; empty when there are none
+     * @throws DaoException if reading fails
+     */
+    public List<TrainingSession> getSessionsForTrainer(int trainerId) throws DaoException {
+        return sessionDao.findByTrainer(trainerId);
+    }
+
+    /**
+     * Returns who attended a session.
+     *
+     * @param trainingId the session
+     * @return the attendance records; empty when nobody is recorded yet
+     * @throws DaoException if reading fails
+     */
+    public List<TrainingAttendance> getAttendance(int trainingId) throws DaoException {
+        return attendanceDao.findByTraining(trainingId);
+    }
 }
