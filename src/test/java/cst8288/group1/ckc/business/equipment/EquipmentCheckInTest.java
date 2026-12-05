@@ -3,19 +3,28 @@ package cst8288.group1.ckc.business.equipment;
 import static org.junit.jupiter.api.Assertions.*;
 
 import cst8288.group1.ckc.business.ValidationException;
+import cst8288.group1.ckc.business.ledger.LedgerBusinessLogic;
 import cst8288.group1.ckc.business.maintenance.MaintenanceMonitor;
 import cst8288.group1.ckc.business.training.TrainingBusinessLogic;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAO;
+import cst8288.group1.ckc.dataaccess.ledger.TransactionDao;
+import cst8288.group1.ckc.dataaccess.training.TrainingAttendanceDao;
+import cst8288.group1.ckc.dataaccess.training.TrainingSessionDao;
 import cst8288.group1.ckc.transferobjects.enums.AlertReason;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
+import cst8288.group1.ckc.transferobjects.ledger.Transaction;
 import cst8288.group1.ckc.transferobjects.maintenance.MaintenanceAlert;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
+
+import cst8288.group1.ckc.transferobjects.training.TrainingAttendance;
+import cst8288.group1.ckc.transferobjects.training.TrainingSession;
 import org.junit.jupiter.api.Test;
 
 class EquipmentCheckInTest {
@@ -122,7 +131,10 @@ class EquipmentCheckInTest {
                 return List.of(alert);
             }
         };
-        TrainingBusinessLogic training = new TrainingBusinessLogic(null, null, null) {
+        TrainingBusinessLogic training = new TrainingBusinessLogic(
+                new UnusedSessionDao(),
+                new UnusedAttendanceDao(),
+                new LedgerBusinessLogic(new UnusedTransactionDao())) {
             @Override
             public boolean isQualified(int userId, EquipmentCategory category) throws DaoException {
                 return qualified;
@@ -156,5 +168,26 @@ class EquipmentCheckInTest {
         public void updateSession(UsageSessionDTO session) { throw new UnsupportedOperationException(); }
         public List<UsageSessionDTO> findAllActiveSessions() { throw new UnsupportedOperationException(); }
         public List<UsageSessionDTO> findActiveSessionByUserId(int id) { throw new UnsupportedOperationException(); }
+    }
+
+    /** Gives the training fake DAOs it never calls, because it overrides isQualified. */
+    private static final class UnusedSessionDao implements TrainingSessionDao {
+        @Override public TrainingSession add(TrainingSession s) { throw new UnsupportedOperationException(); }
+        @Override public TrainingSession findById(int id) { throw new UnsupportedOperationException(); }
+        @Override public List<TrainingSession> findByTrainer(int id) { throw new UnsupportedOperationException(); }
+        @Override public List<TrainingSession> findUpcoming(LocalDateTime from) { throw new UnsupportedOperationException(); }
+    }
+
+    private static final class UnusedAttendanceDao implements TrainingAttendanceDao {
+        @Override public void add(TrainingAttendance a) { throw new UnsupportedOperationException(); }
+        @Override public List<TrainingAttendance> findByTraining(int id) { throw new UnsupportedOperationException(); }
+        @Override public boolean hasAttended(int userId, EquipmentCategory c) { throw new UnsupportedOperationException(); }
+    }
+
+    private static final class UnusedTransactionDao implements TransactionDao {
+        @Override public Transaction add(Transaction t) { throw new UnsupportedOperationException(); }
+        @Override public Transaction findById(int id) { throw new UnsupportedOperationException(); }
+        @Override public List<Transaction> findByUser(int userId) { throw new UnsupportedOperationException(); }
+        @Override public List<Transaction> findByUserAndMonth(int userId, YearMonth m) { throw new UnsupportedOperationException(); }
     }
 }
