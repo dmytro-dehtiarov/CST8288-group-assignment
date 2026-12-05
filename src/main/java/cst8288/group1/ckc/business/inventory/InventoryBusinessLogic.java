@@ -82,21 +82,21 @@ public class InventoryBusinessLogic {
      * @param consumableId the donated consumable ID
      * @param quantity     the donated quantity (must be strictly greater than zero)
      * @return the saved donation
-     * @throws ValidationException if quantity is not positive or the consumable does not exist
-     * @throws DaoException        if persisting the donation or ledger transaction fails
+     * @throws ValidationException if quantity is not positive, the consumable does not exist,
+     *                             or the ledger rejects the transaction (e.g. amount rounds to 0)
+     * @throws DaoException        if persisting the ledger transaction or donation fails
      */
     public Donation donate(int userId, int consumableId, BigDecimal quantity)
             throws ValidationException, DaoException {
         requirePositiveQuantity(quantity);
         Consumable consumable = requireConsumable(consumableId);
 
-        Donation saved = donationDao.add(
-                new Donation(consumableId, userId, quantity, LocalDateTime.now()));
-        String description = "Donation " + saved.getDonationId() + ": "
+        String description = "Donation: "
                 + quantity + " " + consumable.getUnit().name().toLowerCase() + " " + consumable.getName();
         ledger.record(userId, TransactionSource.DONATION, quantity,
                 consumable.getCreditValuePerUnit(), description);
-        return saved;
+        return donationDao.add(
+                new Donation(consumableId, userId, quantity, LocalDateTime.now()));
     }
 
     /**
@@ -109,8 +109,8 @@ public class InventoryBusinessLogic {
      * @param sessionId    the active equipment session ID, or {@code null} if standalone
      * @return the saved usage record
      * @throws ValidationException if quantity is not positive, consumable does not exist,
-     *                             or quantity exceeds current stock
-     * @throws DaoException        if reading stock or persisting the usage or ledger transaction fails
+     *                             quantity exceeds current stock, or the ledger rejects the transaction
+     * @throws DaoException        if reading stock or persisting the ledger transaction or usage fails
      */
     public ConsumableUsage use(int userId, int consumableId, BigDecimal quantity, Integer sessionId)
             throws ValidationException, DaoException {
@@ -123,13 +123,12 @@ public class InventoryBusinessLogic {
                     + ": available " + currentStock + " " + consumable.getUnit().name());
         }
 
-        ConsumableUsage saved = usageDao.add(
-                new ConsumableUsage(consumableId, userId, sessionId, quantity, LocalDateTime.now()));
-        String description = "Usage " + saved.getUsageId() + ": "
+        String description = "Usage: "
                 + quantity + " " + consumable.getUnit().name().toLowerCase() + " " + consumable.getName();
         ledger.record(userId, TransactionSource.CONSUMABLE_USE, quantity,
                 consumable.getCreditValuePerUnit(), description);
-        return saved;
+        return usageDao.add(
+                new ConsumableUsage(consumableId, userId, sessionId, quantity, LocalDateTime.now()));
     }
 
     /**
