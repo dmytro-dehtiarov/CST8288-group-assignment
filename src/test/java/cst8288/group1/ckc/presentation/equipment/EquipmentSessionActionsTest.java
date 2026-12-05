@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.business.equipment.EquipmentBusinessLogic;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Proxy;
@@ -27,7 +29,28 @@ class EquipmentSessionActionsTest {
         assertEquals(1, logic.userId);
         assertEquals(List.of(logic.session), attributes.get("activeSessions"));
         assertEquals(Map.of(12, EquipmentCategory.OVEN), attributes.get("equipmentCategories"));
+        assertEquals(List.of(logic.reportLine), attributes.get("equipmentStatusReport"));
+        assertEquals(List.of(logic.equipment), attributes.get("availableEquipment"));
         assertEquals("Equipment sessions", attributes.get("title"));
+    }
+
+    @Test
+    void availableEquipmentExcludesInUseAndMaintenance() throws Exception {
+        FakeEquipmentLogic logic = new FakeEquipmentLogic();
+        EquipmentDTO inUse = new EquipmentDTO();
+        inUse.setEquipmentId(13);
+        inUse.setStatus(EquipmentStatus.IN_USE);
+        EquipmentDTO maintenance = new EquipmentDTO();
+        maintenance.setEquipmentId(14);
+        maintenance.setStatus(EquipmentStatus.DOWN_FOR_MAINTENANCE);
+        logic.allEquipment = List.of(logic.equipment, inUse, maintenance);
+        Map<String, Object> attributes = new HashMap<>();
+
+        EquipmentSessionActions.loadSessions(request(Map.of(), attributes), logic);
+        assertEquals(List.of(logic.equipment), attributes.get("availableEquipment"));
+        logic.allEquipment = List.of(inUse, maintenance);
+        EquipmentSessionActions.loadSessions(request(Map.of(), attributes), logic);
+        assertEquals(List.of(), attributes.get("availableEquipment"));
     }
 
     @Test
@@ -58,6 +81,8 @@ class EquipmentSessionActionsTest {
         assertEquals("Equipment unavailable", attributes.get("error"));
         assertEquals(List.of(logic.session), attributes.get("activeSessions"));
         assertEquals(Map.of(12, EquipmentCategory.OVEN), attributes.get("equipmentCategories"));
+        assertEquals(List.of(logic.reportLine), attributes.get("equipmentStatusReport"));
+        assertEquals(List.of(logic.equipment), attributes.get("availableEquipment"));
     }
 
     @Test
@@ -101,6 +126,8 @@ class EquipmentSessionActionsTest {
         boolean reject;
         final UsageSessionDTO session = new UsageSessionDTO();
         final EquipmentDTO equipment = new EquipmentDTO();
+        final EquipmentStatusLineDTO reportLine = new EquipmentStatusLineDTO();
+        List<EquipmentDTO> allEquipment = List.of(equipment);
 
         FakeEquipmentLogic() {
             super(null, null, null, null, null);
@@ -110,6 +137,7 @@ class EquipmentSessionActionsTest {
             session.setCheckInAt(LocalDateTime.of(2026, 12, 1, 10, 0));
             equipment.setEquipmentId(12);
             equipment.setCategory(EquipmentCategory.OVEN);
+            equipment.setStatus(EquipmentStatus.AVAILABLE);
         }
         @Override
         public List<UsageSessionDTO> findActiveSession(int userId) {
@@ -117,7 +145,9 @@ class EquipmentSessionActionsTest {
             return List.of(session);
         }
         @Override
-        public List<EquipmentDTO> getAllEquipment() { return List.of(equipment); }
+        public List<EquipmentDTO> getAllEquipment() { return allEquipment; }
+        @Override
+        public List<EquipmentStatusLineDTO> getStatusReport() { return List.of(reportLine); }
         @Override
         public UsageSessionDTO checkIn(int userId, int equipmentId) throws ValidationException {
             this.userId = userId;

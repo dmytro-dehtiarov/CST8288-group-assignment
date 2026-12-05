@@ -106,6 +106,56 @@ class EquipmentDAOImplTest extends DatabaseTest {
         assertThrows(DaoException.class, () -> dao.markServiced(999, LocalDateTime.now()));
     }
 
+    @Test
+    void statusReportIncludesAllEquipmentAndOnlyOpenSessionConsumables() throws Exception {
+        EquipmentDAOImpl dao = new EquipmentDAOImpl();
+        int activeId = dao.createEquipment(equipment());
+        EquipmentDTO idle = equipment();
+        idle.setAssetTag("OVN-456");
+        int idleId = dao.createEquipment(idle);
+        dao.updateStatus(activeId, EquipmentStatus.IN_USE);
+        Connection connection = DataSource.INSTANCE.getConnection();
+        try (java.sql.Statement statement = connection.createStatement()) {
+            statement.executeUpdate("INSERT INTO users (user_id, name, email, password_hash) VALUES (1, 'Alice', 'alice@example.com', 'x')");
+            statement.executeUpdate("INSERT INTO consumables (consumable_id, name, unit, credit_value_per_unit, reorder_level) VALUES (1, 'Flour', 'KG', 1.50, 10), (2, 'Sugar', 'KG', 2.00, 5), (3, 'Old', 'UNIT', 1, 0)");
+            statement.executeUpdate("INSERT INTO usage_sessions (session_id, equipment_id, user_id, check_in_at, check_out_at) VALUES (1, " + activeId + ", 1, CURRENT_TIMESTAMP - INTERVAL 30 MINUTE, NULL), (2, " + activeId + ", 1, CURRENT_TIMESTAMP - INTERVAL 2 HOUR, CURRENT_TIMESTAMP - INTERVAL 1 HOUR)");
+            statement.executeUpdate("INSERT INTO consumable_usages (consumable_id, user_id, session_id, quantity) VALUES (1, 1, 1, 1), (1, 1, 1, 2), (2, 1, 1, 1), (3, 1, 2, 1), (3, 1, NULL, 1)");
+        }
+        var report = dao.getStatusReport();
+        assertEquals(2, report.size());
+        var active = report.get(0);
+        assertEquals(activeId, active.getEquipment().getEquipmentId());
+        assertEquals("Rational", active.getEquipment().getMake());
+        assertEquals("iCombi", active.getEquipment().getModel());
+        assertEquals(EquipmentStatus.IN_USE, active.getEquipment().getStatus());
+        assertEquals("Alice", active.getCurrentUserName());
+        assertTrue(active.getElapsedMinutes() >= 30 && active.getElapsedMinutes() <= 31);
+        assertEquals(2, active.getConsumablesUsed().size());
+        assertEquals("Flour", active.getConsumablesUsed().get(0).getName());
+        assertEquals(new BigDecimal("1.50"), active.getConsumablesUsed().get(0).getCreditValuePerUnit());
+        assertEquals("Sugar", active.getConsumablesUsed().get(1).getName());
+        var noSession = report.get(1);
+        assertEquals(idleId, noSession.getEquipment().getEquipmentId());
+        assertNull(noSession.getCurrentUserName());
+        assertEquals(0, noSession.getElapsedMinutes());
+        assertTrue(noSession.getConsumablesUsed().isEmpty());
+    }
+
+    @Test
+    void statusReportIncludesOpenSessionWithoutConsumables() throws Exception {
+        EquipmentDAOImpl dao = new EquipmentDAOImpl();
+        assertTrue(dao.getStatusReport().isEmpty());
+        int id = dao.createEquipment(equipment());
+        try (java.sql.Statement statement = DataSource.INSTANCE.getConnection().createStatement()) {
+            statement.executeUpdate("INSERT INTO users (user_id, name, email, password_hash) VALUES (1, 'Alice', 'alice@example.com', 'x')");
+            statement.executeUpdate("INSERT INTO usage_sessions (equipment_id, user_id, check_in_at) VALUES (" + id + ", 1, CURRENT_TIMESTAMP)");
+        }
+        var report = dao.getStatusReport();
+        assertEquals(1, report.size());
+        assertEquals("Alice", report.get(0).getCurrentUserName());
+        assertTrue(report.get(0).getConsumablesUsed().isEmpty());
+    }
+
     private EquipmentDTO equipment() throws ValidationException {
         return new EquipmentDTO.Builder().assetTag("OVN-123").make("Rational").model("iCombi")
                 .category(EquipmentCategory.OVEN).creditRatePerHour(new BigDecimal("12.50"))

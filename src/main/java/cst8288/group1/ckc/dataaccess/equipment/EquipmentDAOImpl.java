@@ -6,13 +6,18 @@ package cst8288.group1.ckc.dataaccess.equipment;
 
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.DataSource;
+import cst8288.group1.ckc.transferobjects.enums.ConsumableUnit;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
+import cst8288.group1.ckc.transferobjects.inventory.Consumable;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Data access implementation for equipment records.
@@ -170,6 +175,52 @@ public class EquipmentDAOImpl implements EquipmentDAO {
             throw new DaoException("markServiced failed", e);
         }
     }
+    /** Retrieves all equipment and the details of any open session. */
+    @Override
+    public List<EquipmentStatusLineDTO> getStatusReport() throws DaoException {
+        String sql = "SELECT e.*, u.name AS current_user_name, "
+                + "TIMESTAMPDIFF(MINUTE, s.check_in_at, CURRENT_TIMESTAMP) AS elapsed_minutes, "
+                + "c.consumable_id, c.name AS consumable_name, c.unit, "
+                + "c.credit_value_per_unit, c.reorder_level "
+                + "FROM equipment e "
+                + "LEFT JOIN usage_sessions s ON s.equipment_id = e.equipment_id AND s.check_out_at IS NULL "
+                + "LEFT JOIN users u ON u.user_id = s.user_id "
+                + "LEFT JOIN (SELECT DISTINCT session_id, consumable_id FROM consumable_usages) cu "
+                + "ON cu.session_id = s.session_id "
+                + "LEFT JOIN consumables c ON c.consumable_id = cu.consumable_id "
+                + "ORDER BY e.equipment_id, c.consumable_id";
+        Map<Integer, EquipmentStatusLineDTO> lines = new LinkedHashMap<>();
+        try {
+            Connection connection = DataSource.INSTANCE.getConnection();
+            try (PreparedStatement statement = connection.prepareStatement(sql);
+                 ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    int equipmentId = rows.getInt("equipment_id");
+                    EquipmentStatusLineDTO line = lines.get(equipmentId);
+                    if (line == null) {
+                        line = new EquipmentStatusLineDTO();
+                        line.setEquipment(mapRow(rows));
+                        line.setCurrentUserName(rows.getString("current_user_name"));
+                        line.setElapsedMinutes(rows.getLong("elapsed_minutes"));
+                        line.setConsumablesUsed(new ArrayList<>());
+                        lines.put(equipmentId, line);
+                    }
+                    int consumableId = rows.getInt("consumable_id");
+                    if (!rows.wasNull()) {
+                        line.getConsumablesUsed().add(new Consumable(consumableId,
+                                rows.getString("consumable_name"),
+                                ConsumableUnit.valueOf(rows.getString("unit")),
+                                rows.getBigDecimal("credit_value_per_unit"),
+                                rows.getBigDecimal("reorder_level")));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            throw new DaoException("getStatusReport failed", e);
+        }
+        return new ArrayList<>(lines.values());
+    }
+
     /** Maps a database row to an equipment transfer object. */
     private EquipmentDTO mapRow(ResultSet row) throws SQLException {
         EquipmentDTO equipment = new EquipmentDTO();
