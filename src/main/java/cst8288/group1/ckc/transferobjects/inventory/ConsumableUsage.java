@@ -1,5 +1,6 @@
 package cst8288.group1.ckc.transferobjects.inventory;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -15,14 +16,13 @@ public class ConsumableUsage {
     private Integer consumableId;
     private Integer userId;
     private Integer sessionId;
-    private long quantity;
+    private BigDecimal quantity;
     private LocalDateTime usedAt;
 
     /**
      * Default constructor for {@code ConsumableUsage}.
      */
-    public ConsumableUsage() {
-    }
+    public ConsumableUsage() {}
 
     /**
      * Constructs a new {@code ConsumableUsage} prior to persistence.
@@ -34,7 +34,7 @@ public class ConsumableUsage {
      * @param usedAt       timestamp when the consumable was used
      */
     public ConsumableUsage(Integer consumableId, Integer userId, Integer sessionId,
-                           long quantity, LocalDateTime usedAt) {
+                           BigDecimal quantity, LocalDateTime usedAt) {
         this.consumableId = consumableId;
         this.userId = userId;
         this.sessionId = sessionId;
@@ -53,79 +53,115 @@ public class ConsumableUsage {
      * @param usedAt       timestamp when the consumable was used
      */
     public ConsumableUsage(Integer usageId, Integer consumableId, Integer userId, Integer sessionId,
-                           long quantity, LocalDateTime usedAt) {
+                           BigDecimal quantity, LocalDateTime usedAt) {
         this(consumableId, userId, sessionId, quantity, usedAt);
         this.usageId = usageId;
     }
 
-    /** 
-     * This gets the usage ID
-     * @return the usage ID, or {@code null} if not yet persisted 
+    /**
+     * Gets the usage ID.
+     *
+     * @return the usage ID, or {@code null} if not yet persisted
      */
     public Integer getUsageId() {
         return usageId;
     }
 
-    /** 
-     * This sets the usage ID 
-     * @param usageId the usage ID to set 
+    /**
+     * Sets the usage ID.
+     *
+     * @param usageId the usage ID to set
      */
     public void setUsageId(Integer usageId) {
         this.usageId = usageId;
     }
 
-    /** 
-     * This gets the consumable ID
-     * @return the referenced consumable ID 
+    /**
+     * Gets the consumable ID.
+     *
+     * @return the referenced consumable ID
      */
     public Integer getConsumableId() {
         return consumableId;
     }
 
-    /** 
-     * This gets the consumable ID
-     * @param consumableId the referenced consumable ID to set 
+    /**
+     * Sets the consumable ID.
+     *
+     * @param consumableId the referenced consumable ID to set
      */
     public void setConsumableId(Integer consumableId) {
         this.consumableId = consumableId;
     }
 
-    /** @return the ID of the user who consumed the item */
+    /**
+     * Gets the consuming user's ID.
+     *
+     * @return the ID of the user who consumed the item
+     */
     public Integer getUserId() {
         return userId;
     }
 
-    /** @param userId the consuming user's ID to set */
+    /**
+     * Sets the consuming user's ID.
+     *
+     * @param userId the consuming user's ID to set
+     */
     public void setUserId(Integer userId) {
         this.userId = userId;
     }
 
-    /** @return the associated session ID, or {@code null} if none */
+    /**
+     * Gets the associated usage session ID.
+     *
+     * @return the associated session ID, or {@code null} if none
+     */
     public Integer getSessionId() {
         return sessionId;
     }
 
-    /** @param sessionId the associated session ID to set */
+    /**
+     * Sets the associated usage session ID.
+     *
+     * @param sessionId the associated session ID to set
+     */
     public void setSessionId(Integer sessionId) {
         this.sessionId = sessionId;
     }
 
-    /** @return the consumed quantity */
-    public long getQuantity() {
+    /**
+     * Gets the consumed quantity.
+     *
+     * @return the consumed quantity
+     */
+    public BigDecimal getQuantity() {
         return quantity;
     }
 
-    /** @param quantity the consumed quantity to set */
-    public void setQuantity(long quantity) {
+    /**
+     * Sets the consumed quantity.
+     *
+     * @param quantity the consumed quantity to set
+     */
+    public void setQuantity(BigDecimal quantity) {
         this.quantity = quantity;
     }
 
-    /** @return the timestamp when the item was used */
+    /**
+     * Gets the usage timestamp.
+     *
+     * @return the timestamp when the item was used
+     */
     public LocalDateTime getUsedAt() {
         return usedAt;
     }
 
-    /** @param usedAt the usage timestamp to set */
+    /**
+     * Sets the usage timestamp.
+     *
+     * @param usedAt the usage timestamp to set
+     */
     public void setUsedAt(LocalDateTime usedAt) {
         this.usedAt = usedAt;
     }

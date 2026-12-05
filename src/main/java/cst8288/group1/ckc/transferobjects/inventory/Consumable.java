@@ -1,6 +1,7 @@
 package cst8288.group1.ckc.transferobjects.inventory;
 
 import cst8288.group1.ckc.transferobjects.enums.ConsumableUnit;
+import java.math.BigDecimal;
 import java.util.Objects;
 
 /**
@@ -14,14 +15,13 @@ public class Consumable {
     private Integer consumableId;
     private String name;
     private ConsumableUnit unit;
-    private long creditValuePerUnit;
-    private long reorderLevel;
+    private BigDecimal creditValuePerUnit;
+    private BigDecimal reorderLevel;
 
     /**
      * Default constructor for {@code Consumable}.
      */
-    public Consumable() {
-    }
+    public Consumable() {}
 
     /**
      * Constructs a new {@code Consumable} prior to persistence.
@@ -31,7 +31,8 @@ public class Consumable {
      * @param creditValuePerUnit credit value per unit donated or used
      * @param reorderLevel       stock threshold for restocking attention
      */
-    public Consumable(String name, ConsumableUnit unit, long creditValuePerUnit, long reorderLevel) {
+    public Consumable(String name, ConsumableUnit unit, BigDecimal creditValuePerUnit,
+                      BigDecimal reorderLevel) {
         this.name = name;
         this.unit = unit;
         this.creditValuePerUnit = creditValuePerUnit;
@@ -48,88 +49,98 @@ public class Consumable {
      * @param reorderLevel       stock threshold for restocking attention
      */
     public Consumable(Integer consumableId, String name, ConsumableUnit unit,
-                      long creditValuePerUnit, long reorderLevel) {
+                      BigDecimal creditValuePerUnit, BigDecimal reorderLevel) {
         this(name, unit, creditValuePerUnit, reorderLevel);
         this.consumableId = consumableId;
     }
 
     /**
-     * This gets the consumable's ID
-     * @return the consumable ID, or {@code null} if not yet persisted 
+     * Gets the consumable's ID.
+     *
+     * @return the consumable ID, or {@code null} if not yet persisted
      */
     public Integer getConsumableId() {
         return consumableId;
     }
 
     /**
-     * This sets the consumable's ID
-     * @param consumableId the consumable ID to set 
+     * Sets the consumable's ID.
+     *
+     * @param consumableId the consumable ID to set
      */
     public void setConsumableId(Integer consumableId) {
         this.consumableId = consumableId;
     }
 
     /**
-     * This gets the consumable's name
-     * @return the consumable name 
+     * Gets the consumable's name.
+     *
+     * @return the consumable name
      */
     public String getName() {
         return name;
     }
 
-    /** 
-     * This sets the consumable's ID
-     * @param name the consumable name to set 
+    /**
+     * Sets the consumable's name.
+     *
+     * @param name the consumable name to set
      */
     public void setName(String name) {
         this.name = name;
     }
 
     /**
-     * This gets the consumable's unit of measurement
-     * @return the unit of measurement 
+     * Gets the consumable's unit of measurement.
+     *
+     * @return the unit of measurement
      */
     public ConsumableUnit getUnit() {
         return unit;
     }
 
-    /** 
-     * This sets the consumable's unit of measurement
-     * @param unit the unit of measurement to set 
+    /**
+     * Sets the consumable's unit of measurement.
+     *
+     * @param unit the unit of measurement to set
      */
     public void setUnit(ConsumableUnit unit) {
         this.unit = unit;
     }
 
-    /** 
-     * This gets a value of credit per unit
-     * @return the credit value per unit 
+    /**
+     * Gets the credit value per unit.
+     *
+     * @return the credit value per unit
      */
-    public long getCreditValuePerUnit() {
+    public BigDecimal getCreditValuePerUnit() {
         return creditValuePerUnit;
     }
 
-    /** 
-     * This gets a value of credit per unit
-     * @param creditValuePerUnit the credit value per unit to set 
+    /**
+     * Sets the credit value per unit.
+     *
+     * @param creditValuePerUnit the credit value per unit to set
      */
-    public void setCreditValuePerUnit(long creditValuePerUnit) {
+    public void setCreditValuePerUnit(BigDecimal creditValuePerUnit) {
         this.creditValuePerUnit = creditValuePerUnit;
     }
 
-    /** 
-     * This gets a threshold of a reorder level
-     * @return the reorder level threshold 
+    /**
+     * Gets the reorder level threshold.
+     *
+     * @return the reorder level threshold
      */
-    public long getReorderLevel() {
+    public BigDecimal getReorderLevel() {
         return reorderLevel;
     }
 
     /**
-     * This gets a threshold of a reorder level
+     * Sets the reorder level threshold.
+     *
      * @param reorderLevel the reorder level threshold to set
      */
-    public void setReorderLevel(long reorderLevel) {
+    public void setReorderLevel(BigDecimal reorderLevel) {
         this.reorderLevel = reorderLevel;
     }
 

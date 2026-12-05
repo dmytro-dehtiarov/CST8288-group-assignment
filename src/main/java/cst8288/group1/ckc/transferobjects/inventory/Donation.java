@@ -1,5 +1,6 @@
 package cst8288.group1.ckc.transferobjects.inventory;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -14,14 +15,13 @@ public class Donation {
     private Integer donationId;
     private Integer consumableId;
     private Integer userId;
-    private long quantity;
+    private BigDecimal quantity;
     private LocalDateTime donatedAt;
 
     /**
      * Default constructor for {@code Donation}.
      */
-    public Donation() {
-    }
+    public Donation() {}
 
     /**
      * Constructs a new {@code Donation} prior to persistence.
@@ -31,7 +31,8 @@ public class Donation {
      * @param quantity     quantity donated (positive)
      * @param donatedAt    timestamp of the donation
      */
-    public Donation(Integer consumableId, Integer userId, long quantity, LocalDateTime donatedAt) {
+    public Donation(Integer consumableId, Integer userId, BigDecimal quantity,
+                    LocalDateTime donatedAt) {
         this.consumableId = consumableId;
         this.userId = userId;
         this.quantity = quantity;
@@ -48,86 +49,96 @@ public class Donation {
      * @param donatedAt    timestamp of the donation
      */
     public Donation(Integer donationId, Integer consumableId, Integer userId,
-                    long quantity, LocalDateTime donatedAt) {
+                    BigDecimal quantity, LocalDateTime donatedAt) {
         this(consumableId, userId, quantity, donatedAt);
         this.donationId = donationId;
     }
 
-    /** 
-     * This gets the donation's ID
-     * @return the donation ID, or {@code null} if not yet persisted 
+    /**
+     * Gets the donation's ID.
+     *
+     * @return the donation ID, or {@code null} if not yet persisted
      */
     public Integer getDonationId() {
         return donationId;
     }
 
     /**
-     * This sets the donation's ID
-     * @param donationId the donation ID to set 
+     * Sets the donation's ID.
+     *
+     * @param donationId the donation ID to set
      */
     public void setDonationId(Integer donationId) {
         this.donationId = donationId;
     }
 
-    /** 
-     * This gets the consumable's ID
-     * @return the referenced consumable ID 
+    /**
+     * Gets the consumable's ID.
+     *
+     * @return the referenced consumable ID
      */
     public Integer getConsumableId() {
         return consumableId;
     }
 
     /**
-     * This sets the consumable's ID
-     * @param consumableId the referenced consumable ID to set 
+     * Sets the consumable's ID.
+     *
+     * @param consumableId the referenced consumable ID to set
      */
     public void setConsumableId(Integer consumableId) {
         this.consumableId = consumableId;
     }
 
-    /** 
-     * This gets the user's ID of a donation
-     * @return the ID of the user who made the donation 
+    /**
+     * Gets the donating user's ID.
+     *
+     * @return the ID of the user who made the donation
      */
     public Integer getUserId() {
         return userId;
     }
 
-    /** 
-     * This sets the user's ID
-     * @param userId the donating user's ID to set 
+    /**
+     * Sets the donating user's ID.
+     *
+     * @param userId the donating user's ID to set
      */
     public void setUserId(Integer userId) {
         this.userId = userId;
     }
 
-    /** 
-     * This gets the donated quantity
-     * @return the donated quantity 
+    /**
+     * Gets the donated quantity.
+     *
+     * @return the donated quantity
      */
-    public long getQuantity() {
+    public BigDecimal getQuantity() {
         return quantity;
     }
 
-    /** 
-     * This sets the donated quantity
-     * @param quantity the donated quantity to set 
+    /**
+     * Sets the donated quantity.
+     *
+     * @param quantity the donated quantity to set
      */
-    public void setQuantity(long quantity) {
+    public void setQuantity(BigDecimal quantity) {
         this.quantity = quantity;
     }
 
-    /** 
-     * This gets the donation timestamp
-     * @return the timestamp when the donation occurred 
+    /**
+     * Gets the donation timestamp.
+     *
+     * @return the timestamp when the donation occurred
      */
     public LocalDateTime getDonatedAt() {
         return donatedAt;
     }
 
-    /** 
-     * This sets the donation timestamp
-     * @param donatedAt the donation timestamp to set 
+    /**
+     * Sets the donation timestamp.
+     *
+     * @param donatedAt the donation timestamp to set
      */
     public void setDonatedAt(LocalDateTime donatedAt) {
         this.donatedAt = donatedAt;
