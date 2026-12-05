@@ -671,6 +671,11 @@ class MaintenanceBusinessLogicTest {
      * {@code statuses}, or {@code null} for an id that has none.
      */
     private static final class FakeEquipmentDao implements EquipmentDAO {
+        @Override
+        public java.util.List<cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO> getStatusReport() {
+            throw new UnsupportedOperationException("Not used by this test");
+        }
+
         private final Map<Integer, EquipmentStatus> statuses = new LinkedHashMap<>();
         private final List<String> statusUpdates = new ArrayList<>();
         private final List<String> serviced = new ArrayList<>();

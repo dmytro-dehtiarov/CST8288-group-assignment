@@ -18,8 +18,6 @@ public class EquipmentStatusLineDTO implements Serializable {
     private EquipmentDTO equipment;
     private String currentUserName;
     private long elapsedMinutes;
-    
-    // Consumables used with the equipment.
     List<Consumable> consumablesUsed;
 
     /**
