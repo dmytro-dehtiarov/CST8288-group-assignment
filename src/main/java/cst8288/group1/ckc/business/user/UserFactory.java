@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package cst8288.group1.ckc.business.user;
 
 import cst8288.group1.ckc.transferobjects.enums.Role;
@@ -26,9 +22,17 @@ public class UserFactory {
      * @param email        unique email address
      * @param passwordHash stored password hash
      * @return a {@link User}, {@link Trainer}, or {@link KitchenTech} instance
+     * @throws IllegalArgumentException if {@code role} is {@code null}
      */
     public User createUser(Role role, String name, String email, String passwordHash) {
-        throw new UnsupportedOperationException("UserFactory.createUser is not yet implemented");
+        if (role == null) {
+            throw new IllegalArgumentException("Role cannot be null");
+        }
+        return switch (role) {
+            case MEMBER -> new User(name, email, passwordHash, Role.MEMBER);
+            case TRAINER -> new Trainer(name, email, passwordHash);
+            case KITCHEN_TECH -> new KitchenTech(name, email, passwordHash);
+        };
     }
 
     /**
@@ -41,9 +45,13 @@ public class UserFactory {
      * @param passwordHash stored password hash
      * @param createdAt    account creation timestamp
      * @return a hydrated {@link User}, {@link Trainer}, or {@link KitchenTech} instance
+     * @throws IllegalArgumentException if {@code role} is {@code null}
      */
     public User createUser(Role role, Integer userId, String name, String email,
                            String passwordHash, LocalDateTime createdAt) {
-        throw new UnsupportedOperationException("UserFactory.createUser is not yet implemented");
+        User user = createUser(role, name, email, passwordHash);
+        user.setUserId(userId);
+        user.setCreatedAt(createdAt);
+        return user;
     }
 }

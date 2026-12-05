@@ -1,5 +1,7 @@
 package cst8288.group1.ckc.presentation;
 
+import cst8288.group1.ckc.presentation.equipment.EquipmentActions;
+import cst8288.group1.ckc.presentation.equipment.EquipmentSessionActions;
 import cst8288.group1.ckc.presentation.ledger.LedgerActions;
 import cst8288.group1.ckc.presentation.maintenance.MaintenanceActions;
 import cst8288.group1.ckc.presentation.training.TrainingActions;
@@ -29,6 +31,11 @@ public final class Routes {
         add("GET", "/training/new", TrainingActions::newSessionForm);
         add("POST", "/training/schedule", TrainingActions::schedule);
         // ---- equipment
+        add("GET", "/equipment/register", EquipmentActions::registrationForm);
+        add("POST", "/equipment/register", EquipmentActions::register);
+        add("GET", "/equipment/sessions", EquipmentSessionActions::sessions);
+        add("POST", "/equipment/checkin", EquipmentSessionActions::checkIn);
+        add("POST", "/equipment/checkout", EquipmentSessionActions::checkOut);
         // ---- maintenance
         add("GET", "/maintenance", MaintenanceActions::list);
         add("POST", "/maintenance/schedule", MaintenanceActions::schedule);

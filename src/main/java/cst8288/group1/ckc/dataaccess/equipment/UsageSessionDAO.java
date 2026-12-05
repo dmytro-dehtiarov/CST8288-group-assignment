@@ -6,6 +6,7 @@ package cst8288.group1.ckc.dataaccess.equipment;
 
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -14,6 +15,18 @@ import java.util.List;
  * @author Andrew Caelan Roberge-Toll
  */
 public interface UsageSessionDAO {
+
+    /**
+     * Totals completed usage for equipment since its last maintenance.
+     * Sessions spanning maintenance contribute only their time after it. Active
+     * sessions are excluded. A null maintenance time counts all completed usage.
+     *
+     * @param equipmentId the equipment to measure
+     * @param lastMaintenanceAt start of the period, or null for all usage
+     * @return total usage in hours, or zero if there are no matching sessions
+     * @throws DaoException if the sessions cannot be retrieved
+     */
+    public double getUsageHoursSince(int equipmentId, LocalDateTime lastMaintenanceAt) throws DaoException;
     
     /**
      * Inserts a usage session record.

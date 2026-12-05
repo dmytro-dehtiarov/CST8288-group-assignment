@@ -44,7 +44,7 @@ public class KitchenTech extends User {
      * @param createdAt     account creation timestamp
      */
     public KitchenTech(Integer userId, String name, String email, String passwordHash, LocalDateTime createdAt) {
-        super(name, email, passwordHash, Role.KITCHEN_TECH);
+        super(userId, name, email, passwordHash, Role.KITCHEN_TECH, createdAt);
     }
     
     /**

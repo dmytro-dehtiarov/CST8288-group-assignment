@@ -3,6 +3,7 @@ package cst8288.group1.ckc.transferobjects.user;
 import cst8288.group1.ckc.transferobjects.enums.Role;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
 /**
@@ -45,6 +46,7 @@ public class User implements Serializable {
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = (role != null) ? role : Role.MEMBER;
+        this.createdAt = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
     }
     
     /**
