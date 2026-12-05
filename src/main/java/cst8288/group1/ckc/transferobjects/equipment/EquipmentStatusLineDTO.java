@@ -4,6 +4,7 @@
  */
 package cst8288.group1.ckc.transferobjects.equipment;
 
+import cst8288.group1.ckc.transferobjects.inventory.Consumable;
 import java.io.Serializable;
 import java.util.List;
 
@@ -17,9 +18,7 @@ public class EquipmentStatusLineDTO implements Serializable {
     private EquipmentDTO equipment;
     private String currentUserName;
     private long elapsedMinutes;
-    
-    // needs to be changed to consumable once implemented
-    List<String> consumablesUsed;
+    List<Consumable> consumablesUsed;
 
     /**
      * Creates an empty equipment status line; fill it with the setters.
@@ -82,18 +81,18 @@ public class EquipmentStatusLineDTO implements Serializable {
     }
 
     /**
-     * THIS NEEDS TO BE CHANGED TO A LIST OF CONSUMABLES ONCE IMPLEMENTED
-     * @return 
+     * Returns the consumables used with the equipment.
+     * @return the list of consumables used, or null if not set
      */
-    public List<String> getConsumablesUsed() {
+    public List<Consumable> getConsumablesUsed() {
         return consumablesUsed;
     }
 
     /**
-     * THIS NEEDS TO BE CHANGED TO ACCEPT A CONSUMABLE LIST ONCE IMPLEMENTED
-     * @param consumablesUsed 
+     * Sets the consumables used with the equipment.
+     * @param consumablesUsed the list of consumables used
      */
-    public void setConsumablesUsed(List<String> consumablesUsed) {
+    public void setConsumablesUsed(List<Consumable> consumablesUsed) {
         this.consumablesUsed = consumablesUsed;
     }
     

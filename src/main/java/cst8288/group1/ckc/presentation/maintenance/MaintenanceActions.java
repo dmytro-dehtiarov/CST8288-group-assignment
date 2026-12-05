@@ -5,11 +5,13 @@ import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
 import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.presentation.FormParams;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 
 /**
  * Maintenance pages: open alerts and tasks, scheduling, taking and completing tasks, and the
@@ -126,20 +128,27 @@ public final class MaintenanceActions {
     }
 
     /**
-     * Shows the activity report: the credits the current Kitchen-Tech earned in a month, by source.
+     * Shows the activity report in three parts: the credits the current Kitchen-Tech earned in a
+     * month by source, the status of every piece of equipment, and the stock level of every
+     * consumable.
      *
-     * <p>Handles {@code GET /maintenance/report?month=2026-12}. The {@code month} parameter is
-     * optional and defaults to the current month. If it is not a valid year-month, the request
-     * receives an error message and the report uses the current month.</p>
+     * <p>Handles {@code GET /maintenance/report?month=2026-12}. Only Trainers and Kitchen-Techs may
+     * see the report: for any other viewer the request receives an error message and the view is
+     * shown without data. The {@code month} parameter is optional and defaults to the current month.
+     * If it is not a valid year-month, the request receives an error message and the report uses the
+     * current month. If the equipment status report fails validation, its message is shown and the
+     * equipment part is empty, so the rest of the report still shows.</p>
      *
      * @param request  the HTTP request
      * @param response the HTTP response
      * @return the activity report view
-     * @throws DaoException if reading the ledger transactions fails
+     * @throws DaoException if reading the viewer, the ledger transactions or the stock levels fails
      */
     public static String report(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
         int userId = CurrentUser.id(request);
+        request.setAttribute("title", "Activity report");
+      
         YearMonth currentMonth = YearMonth.now();
         String inputMonth = request.getParameter("month");
         if (inputMonth != null && !inputMonth.isBlank()) {
@@ -151,9 +160,19 @@ public final class MaintenanceActions {
             }
         }
 
-        request.setAttribute("title", "Activity report");
         request.setAttribute("month", currentMonth);
         request.setAttribute("report", AppServices.MAINTENANCE.getActivityReport(userId, currentMonth));
+
+        List<EquipmentStatusLineDTO> equipment;
+        try {
+            equipment = AppServices.EQUIPMENT.getStatusReport();
+        } catch (ValidationException e) {
+            // Shows the error and an empty equipment table instead of failing the page
+            request.setAttribute("error", e.getMessage());
+            equipment = List.of();
+        }
+        request.setAttribute("equipment", equipment);
+        request.setAttribute("stock", AppServices.INVENTORY.getInventoryReport());
         return "maintenance/report";
     }
 

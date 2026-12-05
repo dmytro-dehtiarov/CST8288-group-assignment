@@ -7,11 +7,23 @@
 
 <h2>Check in to equipment</h2>
 <form method="post" action="${pageContext.request.contextPath}/app/equipment/checkin">
-    <label>Equipment id
-        <input type="number" name="equipmentId" min="1" step="1"
-               value="<c:out value='${param.equipmentId}'/>" required>
-    </label>
-    <button type="submit">Check in</button>
+    <c:choose>
+        <c:when test="${empty availableEquipment}">
+            <p>No equipment is currently available for check-in.</p>
+            <button type="submit" disabled>Check in</button>
+        </c:when>
+        <c:otherwise>
+            <label>Equipment
+                <select name="equipmentId" required>
+                    <option value="">Select equipment</option>
+                    <c:forEach var="equipment" items="${availableEquipment}">
+                        <option value="<c:out value='${equipment.equipmentId}'/>" <c:if test="${param.equipmentId == equipment.equipmentId}">selected</c:if>><c:out value="${equipment.make}"/> <c:out value="${equipment.model}"/> (<c:out value="${equipment.assetTag}"/>)</option>
+                    </c:forEach>
+                </select>
+            </label>
+            <button type="submit">Check in</button>
+        </c:otherwise>
+    </c:choose>
 </form>
 
 <h2>Your active sessions</h2>
@@ -39,5 +51,35 @@
     </c:if>
     </tbody>
 </table>
+
+<h2>Equipment status</h2>
+<p>Current equipment availability and open sessions.</p>
+<div class="table-scroll" role="region" aria-label="Equipment status report" tabindex="0">
+<table>
+    <thead>
+    <tr><th scope="col">ID</th><th scope="col">Equipment</th><th scope="col">Status</th><th scope="col">Current user</th><th scope="col">Session time</th><th scope="col">Consumables used</th></tr>
+    </thead>
+    <tbody>
+    <c:forEach var="line" items="${equipmentStatusReport}">
+        <tr>
+            <td><c:out value="${line.equipment.equipmentId}"/></td>
+            <td><c:out value="${line.equipment.make}"/> <c:out value="${line.equipment.model}"/> (<c:out value="${line.equipment.assetTag}"/>)</td>
+            <td><c:out value="${line.equipment.status}"/></td>
+            <td><c:out value="${line.currentUserName}" default="None"/></td>
+            <td><c:choose><c:when test="${not empty line.currentUserName}"><c:out value="${line.elapsedMinutes}"/> min</c:when><c:otherwise>N/A</c:otherwise></c:choose></td>
+            <td>
+                <c:choose>
+                    <c:when test="${empty line.consumablesUsed}">None</c:when>
+                    <c:otherwise><c:forEach var="consumable" items="${line.consumablesUsed}" varStatus="loop"><c:if test="${not loop.first}">, </c:if><c:out value="${consumable.name}"/></c:forEach></c:otherwise>
+                </c:choose>
+            </td>
+        </tr>
+    </c:forEach>
+    <c:if test="${empty equipmentStatusReport}">
+        <tr><td colspan="6">No equipment registered.</td></tr>
+    </c:if>
+    </tbody>
+</table>
+</div>
 
 <%@ include file="/WEB-INF/views/shared/footer.jspf" %>
