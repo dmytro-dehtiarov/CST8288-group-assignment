@@ -141,6 +141,21 @@ class EquipmentDAOImplTest extends DatabaseTest {
         assertTrue(noSession.getConsumablesUsed().isEmpty());
     }
 
+    @Test
+    void statusReportIncludesOpenSessionWithoutConsumables() throws Exception {
+        EquipmentDAOImpl dao = new EquipmentDAOImpl();
+        assertTrue(dao.getStatusReport().isEmpty());
+        int id = dao.createEquipment(equipment());
+        try (java.sql.Statement statement = DataSource.INSTANCE.getConnection().createStatement()) {
+            statement.executeUpdate("INSERT INTO users (user_id, name, email, password_hash) VALUES (1, 'Alice', 'alice@example.com', 'x')");
+            statement.executeUpdate("INSERT INTO usage_sessions (equipment_id, user_id, check_in_at) VALUES (" + id + ", 1, CURRENT_TIMESTAMP)");
+        }
+        var report = dao.getStatusReport();
+        assertEquals(1, report.size());
+        assertEquals("Alice", report.get(0).getCurrentUserName());
+        assertTrue(report.get(0).getConsumablesUsed().isEmpty());
+    }
+
     private EquipmentDTO equipment() throws ValidationException {
         return new EquipmentDTO.Builder().assetTag("OVN-123").make("Rational").model("iCombi")
                 .category(EquipmentCategory.OVEN).creditRatePerHour(new BigDecimal("12.50"))
