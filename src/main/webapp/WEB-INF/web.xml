@@ -13,6 +13,14 @@
         <servlet-name>CKCController</servlet-name>
         <url-pattern>/app/*</url-pattern>
     </servlet-mapping>
+    <filter>
+        <filter-name>LoginFilter</filter-name>
+        <filter-class>cst8288.group1.ckc.presentation.LoginFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>LoginFilter</filter-name>
+        <url-pattern>/app/*</url-pattern>
+    </filter-mapping>
     <error-page>
         <error-code>404</error-code>
         <location>/WEB-INF/views/shared/error.jsp</location>
@@ -21,6 +29,16 @@
         <error-code>500</error-code>
         <location>/WEB-INF/views/shared/error.jsp</location>
     </error-page>
+    <error-page>
+        <error-code>403</error-code>
+        <location>/WEB-INF/views/shared/error.jsp</location>
+    </error-page>
+    <session-config>
+        <session-timeout>30</session-timeout>
+        <cookie-config>
+            <http-only>true</http-only>
+        </cookie-config>
+    </session-config>
     <welcome-file-list>
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
