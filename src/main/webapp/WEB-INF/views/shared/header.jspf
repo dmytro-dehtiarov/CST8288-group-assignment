@@ -1,19 +1,28 @@
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>${empty title ? 'Community Kitchen Co-op' : title}</title>
-  <link rel="stylesheet" href="${pageContext.request.contextPath}/styles.css">
+    <meta charset="UTF-8">
+    <title>${empty title ? 'Community Kitchen Co-op' : title}</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/styles.css">
 </head>
 <body>
 <header>
-  <a href="${pageContext.request.contextPath}/app/">Community Kitchen Co-op</a>
-  <nav>
-    <%-- Module links are added here as their pages appear; role checks come with login. --%>
-    <a href="${pageContext.request.contextPath}/app/inventory">Inventory</a>
-    <a href="${pageContext.request.contextPath}/app/maintenance">Maintenance</a>
-  </nav>
+    <a href="${pageContext.request.contextPath}/app/">Community Kitchen Co-op</a>
+    <nav>
+        <%-- Everyone: cook and check the account --%>
+        <a href="${pageContext.request.contextPath}/app/equipment/sessions">Equipment</a>
+        <a href="${pageContext.request.contextPath}/app/inventory">Inventory</a>
+        <a href="${pageContext.request.contextPath}/app/ledger/statement">My statement</a>
+        <%-- Trainer --%>
+        <a href="${pageContext.request.contextPath}/app/training">Training</a>
+        <%-- Kitchen-Tech --%>
+        <a href="${pageContext.request.contextPath}/app/maintenance">Maintenance</a>
+        <a href="${pageContext.request.contextPath}/app/equipment/register">Register equipment</a>
+        <%-- Trainer and Kitchen-Tech --%>
+        <a href="${pageContext.request.contextPath}/app/maintenance/report">Activity report</a>
+    </nav>
 </header>
 <main>
-  <p class="error">${error}</p>
+    <p class="error"><c:out value="${error}"/></p>
