@@ -23,6 +23,17 @@
         <%-- Trainer and Kitchen-Tech --%>
         <a href="${pageContext.request.contextPath}/app/maintenance/report">Activity report</a>
     </nav>
+    <div class = "account">
+        <c:if test="${not empty sessionScope.user}">
+            <span><c:out value="${sessionScope.user.name}"/> (${sessionScope.user.role})</span>
+            <form method="post" action="${pageContext.request.contextPath}/app/logout" style="display:inline">
+                <button type="submit">Log out</button>
+            </form>
+        </c:if>
+        <c:if test="${empty sessionScope.user}">
+            <a href="${pageContext.request.contextPath}/app/login">Log in</a>
+        </c:if>
+    </div>
 </header>
 <main>
     <p class="error"><c:out value="${error}"/></p>
