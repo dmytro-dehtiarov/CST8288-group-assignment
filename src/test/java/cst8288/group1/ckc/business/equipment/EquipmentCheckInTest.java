@@ -145,6 +145,11 @@ class EquipmentCheckInTest {
     }
 
     private static class FakeEquipment implements EquipmentDAO {
+        @Override
+        public java.util.List<cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO> getStatusReport() {
+            throw new UnsupportedOperationException("Not used by this test");
+        }
+
         EquipmentDTO item = new EquipmentDTO();
         FakeEquipment() {
             item.setCategory(EquipmentCategory.OVEN);

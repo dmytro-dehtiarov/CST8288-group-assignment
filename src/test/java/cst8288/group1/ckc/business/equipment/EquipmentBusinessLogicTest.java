@@ -10,6 +10,7 @@ import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAO;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
+import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -79,7 +80,28 @@ class EquipmentBusinessLogicTest {
         assertNull(dao.saved);
     }
 
+    @Test
+    void statusReportReturnsDaoResultsAndPropagatesFailures() throws Exception {
+        RecordingEquipmentDAO dao = new RecordingEquipmentDAO();
+        EquipmentStatusLineDTO line = new EquipmentStatusLineDTO();
+        dao.report = List.of(line);
+        EquipmentBusinessLogic logic = new EquipmentBusinessLogic(dao, null, null, null, null);
+
+        assertEquals(List.of(line), logic.getStatusReport());
+        dao.failReport = true;
+        assertEquals("Report failed", assertThrows(DaoException.class, logic::getStatusReport).getMessage());
+    }
+
     private static class RecordingEquipmentDAO implements EquipmentDAO {
+        @Override
+        public List<EquipmentStatusLineDTO> getStatusReport() throws DaoException {
+            if (failReport) throw new DaoException("Report failed");
+            return report;
+        }
+
+        List<EquipmentStatusLineDTO> report = List.of();
+        boolean failReport;
+
         EquipmentDTO existing;
         EquipmentDTO saved;
         String lookedUpTag;

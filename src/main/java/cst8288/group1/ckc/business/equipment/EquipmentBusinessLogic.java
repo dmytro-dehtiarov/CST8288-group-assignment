@@ -269,9 +269,10 @@ public class EquipmentBusinessLogic {
      *
      * @return a temporary empty list of equipment status lines
      * @throws ValidationException if validation fails
+     * @throws DaoException if the lookup fails
      */
-    public List<EquipmentStatusLineDTO> getStatusReport() throws ValidationException {
-        return new ArrayList<>();
+    public List<EquipmentStatusLineDTO> getStatusReport() throws ValidationException, DaoException {
+        return equipmentDAO.getStatusReport();
     }
     
     /**

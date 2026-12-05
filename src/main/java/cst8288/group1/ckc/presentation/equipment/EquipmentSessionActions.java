@@ -6,10 +6,13 @@ import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
 import cst8288.group1.ckc.presentation.FormParams;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
+import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -29,7 +32,7 @@ public final class EquipmentSessionActions {
      * Shows the current user's active sessions and the check-in form.
      *
      * <p>Handles {@code GET /equipment/sessions}. Supplies the sessions and a map of equipment
-     * ids to categories to the view.</p>
+     * ids to categories, available equipment, and the equipment status report to the view.</p>
      *
      * @param request the HTTP request
      * @param response the HTTP response
@@ -47,15 +50,21 @@ public final class EquipmentSessionActions {
         request.setAttribute("title", "Equipment sessions");
         try {
             request.setAttribute("activeSessions", equipmentLogic.findActiveSession(DEV_USER_ID));
+            request.setAttribute("equipmentStatusReport", equipmentLogic.getStatusReport());
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
             return "equipment/sessions";
         }
         Map<Integer, EquipmentCategory> categories = new HashMap<>();
+        List<EquipmentDTO> availableEquipment = new ArrayList<>();
         for (EquipmentDTO equipment : equipmentLogic.getAllEquipment()) {
             categories.put(equipment.getEquipmentId(), equipment.getCategory());
+            if (equipment.getStatus() == EquipmentStatus.AVAILABLE) {
+                availableEquipment.add(equipment);
+            }
         }
         request.setAttribute("equipmentCategories", categories);
+        request.setAttribute("availableEquipment", availableEquipment);
         return "equipment/sessions";
     }
 
