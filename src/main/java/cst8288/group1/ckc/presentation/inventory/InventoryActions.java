@@ -5,6 +5,7 @@ import cst8288.group1.ckc.business.equipment.EquipmentBusinessLogic;
 import cst8288.group1.ckc.business.inventory.InventoryBusinessLogic;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
+import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.presentation.FormParams;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,9 +21,6 @@ import java.util.List;
  * @author Sam Corbett
  */
 public final class InventoryActions {
-
-    // TEMPORARY: use user 1 until the login filter puts the current user in the session (#12).
-    private static final int DEV_USER_ID = 1;
 
     private InventoryActions() { }
 
@@ -65,12 +63,13 @@ public final class InventoryActions {
 
     static String performDonate(HttpServletRequest request, InventoryBusinessLogic inventoryLogic)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int consumableId = FormParams.requireInt(
                     request.getParameter("consumableId"), "Consumable");
             BigDecimal quantity = FormParams.requirePositiveDecimal(
                     request.getParameter("quantity"), "Quantity");
-            inventoryLogic.donate(DEV_USER_ID, consumableId, quantity);
+            inventoryLogic.donate(userId, consumableId, quantity);
             return "redirect:/app/inventory?done=donated";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
@@ -98,18 +97,19 @@ public final class InventoryActions {
                              InventoryBusinessLogic inventoryLogic,
                              EquipmentBusinessLogic equipmentLogic)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int consumableId = FormParams.requireInt(
                     request.getParameter("consumableId"), "Consumable");
             BigDecimal quantity = FormParams.requirePositiveDecimal(
                     request.getParameter("quantity"), "Quantity");
 
-            List<UsageSessionDTO> activeSessions = equipmentLogic.findActiveSession(DEV_USER_ID);
+            List<UsageSessionDTO> activeSessions = equipmentLogic.findActiveSession(userId);
             Integer sessionId = activeSessions.isEmpty()
                     ? null
                     : activeSessions.get(0).getSessionId();
 
-            inventoryLogic.use(DEV_USER_ID, consumableId, quantity, sessionId);
+            inventoryLogic.use(userId, consumableId, quantity, sessionId);
             return "redirect:/app/inventory?done=used";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());

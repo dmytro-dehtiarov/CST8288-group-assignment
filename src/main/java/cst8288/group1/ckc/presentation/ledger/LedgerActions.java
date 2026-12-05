@@ -3,6 +3,7 @@ package cst8288.group1.ckc.presentation.ledger;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
+import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.presentation.FormParams;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -17,9 +18,6 @@ import java.time.format.DateTimeParseException;
  * @author Dmytro Dehtiarov
  */
 public final class LedgerActions {
-
-    // TEMPORARY: I use user 1 until the login filter puts the user in the session (#12)
-    private static final int DEV_USER_ID = 1;
 
     private LedgerActions() { }
 
@@ -37,6 +35,7 @@ public final class LedgerActions {
      */
     public static String statement(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         YearMonth month = YearMonth.now();
         String inputMonth = request.getParameter("month");
         if (inputMonth != null && !inputMonth.isBlank()) {
@@ -48,14 +47,14 @@ public final class LedgerActions {
             }
         }
 
-        BigDecimal toSettle = AppServices.LEDGER.getAmountToSettle(DEV_USER_ID, month);
+        BigDecimal toSettle = AppServices.LEDGER.getAmountToSettle(userId, month);
 
         request.setAttribute("toSettle", toSettle);
         request.setAttribute("dueDate", month.plusMonths(1).atDay(10));
         request.setAttribute("title", "Statement");
         request.setAttribute("month", month);
-        request.setAttribute("transactions", AppServices.LEDGER.getStatement(DEV_USER_ID, month));
-        request.setAttribute("balance", AppServices.LEDGER.getBalance(DEV_USER_ID));
+        request.setAttribute("transactions", AppServices.LEDGER.getStatement(userId, month));
+        request.setAttribute("balance", AppServices.LEDGER.getBalance(userId));
         return "ledger/statement";
     }
 
@@ -70,10 +69,11 @@ public final class LedgerActions {
      */
     public static String pay(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             YearMonth month = parseMonth(request.getParameter("month"));
             BigDecimal amount = FormParams.requirePositiveDecimal(request.getParameter("amount"), "Amount");
-            AppServices.LEDGER.pay(DEV_USER_ID, amount);
+            AppServices.LEDGER.pay(userId, amount);
             return "redirect:/app/ledger/statement?paid=1&month=" + month;
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());

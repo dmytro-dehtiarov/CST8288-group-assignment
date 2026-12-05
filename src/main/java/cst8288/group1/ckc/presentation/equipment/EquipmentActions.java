@@ -7,7 +7,6 @@ import cst8288.group1.ckc.presentation.FormParams;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
 import java.math.BigDecimal;
 
 /**
@@ -17,9 +16,6 @@ import java.math.BigDecimal;
  * @author Andrew Caelan Roberge-Toll
  */
 public final class EquipmentActions {
-
-    // TEMPORARY: I use Ken (user 4, KITCHEN_TECH) until the login filter puts the user in the session (#12)
-    private static final int DEV_TECH_ID = 4;
 
     private EquipmentActions() { }
 
@@ -33,14 +29,9 @@ public final class EquipmentActions {
      * @param response the HTTP response
      * @return the registration view, or {@code null} if access is denied
      * @throws DaoException if reading the equipment fails
-     * @throws IOException if sending an error response fails
      */
     public static String registrationForm(HttpServletRequest request, HttpServletResponse response)
-            throws DaoException, IOException {
-        if (!isKitchenTech(DEV_TECH_ID)) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return null;
-        }
+            throws DaoException {
         return populateForm(request);
     }
 
@@ -56,14 +47,9 @@ public final class EquipmentActions {
      * @return a redirect on success, the registration view on validation failure,
      *         or {@code null} if access is denied
      * @throws DaoException if reading or saving equipment fails
-     * @throws IOException if sending an error response fails
      */
     public static String register(HttpServletRequest request, HttpServletResponse response)
-            throws DaoException, IOException {
-        if (!isKitchenTech(DEV_TECH_ID)) {
-            response.sendError(HttpServletResponse.SC_FORBIDDEN);
-            return null;
-        }
+            throws DaoException {
         try {
             String assetTag = FormParams.requireText(request.getParameter("assetTag"), "Asset tag");
             String make = FormParams.requireText(request.getParameter("make"), "Make");
@@ -94,18 +80,5 @@ public final class EquipmentActions {
         request.setAttribute("categories", EquipmentCategory.values());
         request.setAttribute("equipment", AppServices.EQUIPMENT.getAllEquipment());
         return "equipment/registerequipment";
-    }
-
-    /**
-     * Temporarily treats the development user as a kitchen tech.
-     *
-     * <p>Replace this check with the authenticated session user's actual role when login is
-     * implemented. User lookup is not implemented yet, so this does not query the database.</p>
-     *
-     * @param userId the development user id
-     * @return whether the id is the temporary kitchen tech id
-     */
-    private static boolean isKitchenTech(int userId) {
-        return userId == DEV_TECH_ID;
     }
 }

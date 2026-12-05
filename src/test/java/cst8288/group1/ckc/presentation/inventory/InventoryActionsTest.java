@@ -11,13 +11,16 @@ import cst8288.group1.ckc.dataaccess.inventory.ConsumableDao;
 import cst8288.group1.ckc.dataaccess.inventory.ConsumableUsageDao;
 import cst8288.group1.ckc.dataaccess.inventory.DonationDao;
 import cst8288.group1.ckc.dataaccess.ledger.TransactionDao;
+import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.transferobjects.enums.ConsumableUnit;
+import cst8288.group1.ckc.transferobjects.enums.Role;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
 import cst8288.group1.ckc.transferobjects.inventory.Consumable;
 import cst8288.group1.ckc.transferobjects.inventory.ConsumableUsage;
 import cst8288.group1.ckc.transferobjects.inventory.Donation;
 import cst8288.group1.ckc.transferobjects.inventory.InventoryReportLine;
 import cst8288.group1.ckc.transferobjects.ledger.Transaction;
+import cst8288.group1.ckc.transferobjects.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
@@ -26,6 +29,8 @@ import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -146,6 +151,7 @@ class InventoryActionsTest {
                         attributes.put((String) args[0], args[1]);
                         yield null;
                     }
+                    case "getSession" -> session();
                     default -> throw new UnsupportedOperationException(method.getName());
                 });
     }
@@ -244,5 +250,15 @@ class InventoryActionsTest {
         @Override public List<Transaction> findByUserAndMonth(int userId, YearMonth month) {
             return List.of();
         }
+    }
+
+    // I log in as user 1 because the assertions above expect the actions to pass that id along
+    private static final User TEST_USER = new User(1, "Test Member", "member@test.test", "x", Role.MEMBER, null);
+
+    private static HttpSession session() {
+        return (HttpSession) Proxy.newProxyInstance(HttpSession.class.getClassLoader(),
+                new Class<?>[]{HttpSession.class},
+                (proxy, method, args) -> "getAttribute".equals(method.getName())
+                        && CurrentUser.SESSION_KEY.equals(args[0]) ? TEST_USER : null);
     }
 }

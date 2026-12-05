@@ -3,6 +3,7 @@ package cst8288.group1.ckc.presentation.maintenance;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
+import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.presentation.FormParams;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,9 +19,6 @@ import java.time.format.DateTimeParseException;
  */
 public final class MaintenanceActions {
 
-    // TEMPORARY: I use Ken (user 4, KITCHEN_TECH) until the login filter puts the user in the session (#12)
-    private static final int DEV_TECH_ID = 4;
-
     private MaintenanceActions() { }
 
     /**
@@ -28,7 +26,7 @@ public final class MaintenanceActions {
      *
      * <p>Handles {@code GET /maintenance}. The {@code done} parameter, set by the redirects of the
      * POST actions, lets the view show which change succeeded. The id of the current Kitchen-Tech
-     * is passed as {@code devTechId} so the view knows which tasks they can complete.</p>
+     * is passed as {@code userId} so the view knows which tasks they can complete.</p>
      *
      * @param request  the HTTP request
      * @param response the HTTP response
@@ -37,10 +35,11 @@ public final class MaintenanceActions {
      */
     public static String list(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         request.setAttribute("title", "Maintenance");
         request.setAttribute("alerts", AppServices.MAINTENANCE.getOpenAlerts());
         request.setAttribute("tasks", AppServices.MAINTENANCE.getOpenTasks());
-        request.setAttribute("devTechId", DEV_TECH_ID);
+        request.setAttribute("userId", userId);
         return "maintenance/list";
     }
 
@@ -88,10 +87,11 @@ public final class MaintenanceActions {
      */
     public static String take(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int taskId = FormParams.requireInt(request.getParameter("taskId"), "Task id");
 
-            AppServices.MAINTENANCE.takeTask(taskId, DEV_TECH_ID);
+            AppServices.MAINTENANCE.takeTask(taskId, userId);
             return "redirect:/app/maintenance?done=taken";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
@@ -112,11 +112,12 @@ public final class MaintenanceActions {
      */
     public static String complete(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int taskId = FormParams.requireInt(request.getParameter("taskId"), "Task id");
             int minutes = FormParams.requireInt(request.getParameter("minutesLogged"), "Minutes");
 
-            AppServices.MAINTENANCE.completeTask(taskId, DEV_TECH_ID, minutes);
+            AppServices.MAINTENANCE.completeTask(taskId, userId, minutes);
             return "redirect:/app/maintenance?done=completed";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
@@ -138,6 +139,7 @@ public final class MaintenanceActions {
      */
     public static String report(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         YearMonth currentMonth = YearMonth.now();
         String inputMonth = request.getParameter("month");
         if (inputMonth != null && !inputMonth.isBlank()) {
@@ -151,7 +153,7 @@ public final class MaintenanceActions {
 
         request.setAttribute("title", "Activity report");
         request.setAttribute("month", currentMonth);
-        request.setAttribute("report", AppServices.MAINTENANCE.getActivityReport(DEV_TECH_ID, currentMonth));
+        request.setAttribute("report", AppServices.MAINTENANCE.getActivityReport(userId, currentMonth));
         return "maintenance/report";
     }
 

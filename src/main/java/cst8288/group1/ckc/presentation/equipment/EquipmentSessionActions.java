@@ -4,6 +4,7 @@ import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.business.equipment.EquipmentBusinessLogic;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
+import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.presentation.FormParams;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
@@ -19,9 +20,6 @@ import java.util.Map;
  * @author Andrew Caelan Roberge-Toll
  */
 public final class EquipmentSessionActions {
-
-    // TEMPORARY: use user 1 until the login filter puts the current user in the session (#12).
-    private static final int DEV_USER_ID = 1;
 
     private EquipmentSessionActions() { }
 
@@ -44,9 +42,10 @@ public final class EquipmentSessionActions {
     // Supplies a service explicitly so the presentation behavior can be tested independently.
     static String loadSessions(HttpServletRequest request, EquipmentBusinessLogic equipmentLogic)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         request.setAttribute("title", "Equipment sessions");
         try {
-            request.setAttribute("activeSessions", equipmentLogic.findActiveSession(DEV_USER_ID));
+            request.setAttribute("activeSessions", equipmentLogic.findActiveSession(userId));
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
             return "equipment/sessions";
@@ -77,9 +76,10 @@ public final class EquipmentSessionActions {
 
     static String performCheckIn(HttpServletRequest request, EquipmentBusinessLogic equipmentLogic)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int equipmentId = FormParams.requireInt(request.getParameter("equipmentId"), "Equipment id");
-            equipmentLogic.checkIn(DEV_USER_ID, equipmentId);
+            equipmentLogic.checkIn(userId, equipmentId);
             return "redirect:/app/equipment/sessions?done=checkedin";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
@@ -105,9 +105,10 @@ public final class EquipmentSessionActions {
 
     static String performCheckOut(HttpServletRequest request, EquipmentBusinessLogic equipmentLogic)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int sessionId = FormParams.requireInt(request.getParameter("sessionId"), "Session id");
-            equipmentLogic.checkOut(DEV_USER_ID, sessionId);
+            equipmentLogic.checkOut(userId, sessionId);
             return "redirect:/app/equipment/sessions?done=checkedout";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
