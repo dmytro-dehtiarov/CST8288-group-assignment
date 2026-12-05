@@ -1,6 +1,7 @@
 package cst8288.group1.ckc.presentation;
 
 import cst8288.group1.ckc.business.equipment.EquipmentBusinessLogic;
+import cst8288.group1.ckc.business.inventory.InventoryBusinessLogic;
 import cst8288.group1.ckc.business.ledger.LedgerBusinessLogic;
 import cst8288.group1.ckc.business.maintenance.EquipmentStatusUpdater;
 import cst8288.group1.ckc.business.maintenance.MaintenanceAlertLog;
@@ -11,6 +12,9 @@ import cst8288.group1.ckc.business.user.UserBusinessLogic;
 import cst8288.group1.ckc.business.user.UserFactory;
 import cst8288.group1.ckc.dataaccess.equipment.EquipmentDAOImpl;
 import cst8288.group1.ckc.dataaccess.equipment.UsageSessionDAOImpl;
+import cst8288.group1.ckc.dataaccess.inventory.ConsumableDaoImpl;
+import cst8288.group1.ckc.dataaccess.inventory.ConsumableUsageDaoImpl;
+import cst8288.group1.ckc.dataaccess.inventory.DonationDaoImpl;
 import cst8288.group1.ckc.dataaccess.ledger.TransactionDaoImpl;
 import cst8288.group1.ckc.dataaccess.maintenance.MaintenanceAlertDao;
 import cst8288.group1.ckc.dataaccess.maintenance.MaintenanceAlertDaoImpl;
@@ -41,8 +45,12 @@ public final class AppServices {
     public static final UserBusinessLogic USERS =
             new UserBusinessLogic(new UserDaoImpl(), new UserFactory());
 
-    // inventory
-    // TEMPORARY: add INVENTORY here when the inventory contract is merged
+    /** Inventory service. */
+    public static final InventoryBusinessLogic INVENTORY = new InventoryBusinessLogic(
+            new ConsumableDaoImpl(),
+            new DonationDaoImpl(),
+            new ConsumableUsageDaoImpl(),
+            LEDGER);
 
     // maintenance
     private static final MaintenanceAlertDao ALERT_DAO = new MaintenanceAlertDaoImpl();

@@ -2,6 +2,7 @@ package cst8288.group1.ckc.presentation;
 
 import cst8288.group1.ckc.presentation.equipment.EquipmentActions;
 import cst8288.group1.ckc.presentation.equipment.EquipmentSessionActions;
+import cst8288.group1.ckc.presentation.inventory.InventoryActions;
 import cst8288.group1.ckc.presentation.ledger.LedgerActions;
 import cst8288.group1.ckc.presentation.maintenance.MaintenanceActions;
 import cst8288.group1.ckc.presentation.training.TrainingActions;
@@ -25,6 +26,10 @@ public final class Routes {
 
         // ---- user
         // ---- inventory
+        add("GET", "/inventory", InventoryActions::index);
+        add("POST", "/inventory/donate", InventoryActions::donate);
+        add("POST", "/inventory/use", InventoryActions::use);
+        add("GET", "/inventory/report", InventoryActions::report);
         // ---- ledger
         add("GET", "/ledger/statement", LedgerActions::statement);
         // ---- training
