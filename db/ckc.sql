@@ -151,10 +151,10 @@ CREATE TABLE maintenance_alerts (
 -- ================================================================= sample data
 -- password_hash values are placeholders until we pick a hashing method.
 INSERT INTO users (user_id, name, email, password_hash, role) VALUES
-    (1, 'Alice Martin',  'alice@ckc.test', 'CHANGE_ME', 'MEMBER'),
-    (2, 'Bob Leroux',    'bob@ckc.test',   'CHANGE_ME', 'MEMBER'),
-    (3, 'Tara Nguyen',   'tara@ckc.test',  'CHANGE_ME', 'TRAINER'),
-    (4, 'Ken Okafor',    'ken@ckc.test',   'CHANGE_ME', 'KITCHEN_TECH');
+    (1, 'Alice Martin',  'alice@ckc.test', '210000:yP79NlWn4rokkoQWbEM5QA==:z2PQLokHodDQOYxB2ce4k1gS3PgNc5PES/X5dE9DWJiBSDOFSHOP7fPsLl+TNmqkAu0o1sbgEjKDH+2ohRB6wA==', 'MEMBER'),
+    (2, 'Bob Leroux',    'bob@ckc.test',   '210000:CJzRKAY0LD2Pf+ftkQIqQw==:zT03dq6l4tMJe2pzFLr2RglYN81lwvOh6//EvCDDRQ1jHatIaIFz8DaUSO0Dcqdifwblh/z4kJTwVzJcW7G12w==', 'MEMBER'),
+    (3, 'Tara Nguyen',   'tara@ckc.test',  '210000:y8RvvfMXWhtgRRXybCe4uw==:RTAM0+kOOY+253p5mpCafZ05xr2zblk0RfNYPreWbNK9n9vx2jt3UiureG1+qpq2aka1uCBUTu1z9WZw8mSaDA==', 'TRAINER'),
+    (4, 'Ken Okafor',    'ken@ckc.test',   '210000:lE+WeRzBP4Hh3n2TaA+DcQ==:14e0OdFv/IqFZMSYgE/m76TYuzKTADNr/RuZALwYLqcJKS0QDS8JmAQ8QhC1KtPKcS6UeoBp3sHwwYku0C2Gng==', 'KITCHEN_TECH');
 
 INSERT INTO equipment (equipment_id, asset_tag, make, model, category, credit_rate_per_hour, status,
                        maintenance_threshold_hours, last_maintenance_at) VALUES
