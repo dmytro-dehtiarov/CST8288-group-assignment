@@ -113,11 +113,12 @@ public final class UserActions {
     public static String register(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
         try {
+            Role role = FormParams.requireEnum(request.getParameter("role"), Role.class, "Role");
             User user = AppServices.USERS.register(
                     request.getParameter("name"),
                     request.getParameter("email"),
                     request.getParameter("password"),
-                    Role.MEMBER
+                    role
             );
             CurrentUser.login(request, user);
             return "redirect:/app/";

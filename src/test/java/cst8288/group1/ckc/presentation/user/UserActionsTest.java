@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * @author Dmytro Dehtiarov
  */
-class UserActionTest extends DatabaseTest {
+class UserActionsTest extends DatabaseTest {
 
     private static final String PASSWORD = "password123";
 
@@ -52,11 +52,11 @@ class UserActionTest extends DatabaseTest {
     @Test
     void registerCreatesMemberAndLogsIn() throws Exception {
         String result = UserActions.register(request(Map.of(
-                "name", "Bob", "email", "bob@test.test", "password", PASSWORD)), null);
+                "name", "Bob", "email", "bob@test.test", "password", PASSWORD, "role", "KITCHEN_TECH")), null);
 
         assertEquals("redirect:/app/", result);
         User user = (User) session.get(CurrentUser.SESSION_KEY);
-        assertEquals(Role.MEMBER, user.getRole());
+        assertEquals(Role.KITCHEN_TECH, user.getRole());
     }
 
     @Test
@@ -64,10 +64,20 @@ class UserActionTest extends DatabaseTest {
         AppServices.USERS.register("Alice", "alice@test.test", PASSWORD, Role.MEMBER);
 
         String result = UserActions.register(request(Map.of(
-                "name", "Other", "email", "alice@test.test", "password", PASSWORD)), null);
+                "name", "Other", "email", "alice@test.test", "password", PASSWORD, "role", "MEMBER")), null);
 
         assertEquals("user/register", result);
         assertEquals("Email is already in use", attributes.get("error"));
+        assertTrue(session.isEmpty());
+    }
+
+    @Test
+    void registerWithUnknownRoleShowsErrorAndDoesNotLogIn() throws Exception {
+        String result = UserActions.register(request(Map.of(
+                "name", "Bob", "email", "bob@test.test", "password", PASSWORD, "role", "ADMIN")), null);
+
+        assertEquals("user/register", result);
+        assertEquals("Role has an unknown value", attributes.get("error"));
         assertTrue(session.isEmpty());
     }
 

@@ -11,6 +11,13 @@
   <label>Password
     <input type="password" name="password" required>
   </label>
+  <label>Role
+    <select name="role" required>
+      <option value="MEMBER"       ${param.role == 'MEMBER'       ? 'selected' : ''}>Member</option>
+      <option value="TRAINER"      ${param.role == 'TRAINER'      ? 'selected' : ''}>Trainer</option>
+      <option value="KITCHEN_TECH" ${param.role == 'KITCHEN_TECH' ? 'selected' : ''}>Kitchen technician</option>
+    </select>
+  </label>
   <button type="submit">Create account</button>
 </form>
 
