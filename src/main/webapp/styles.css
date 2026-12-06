@@ -98,3 +98,54 @@ header { flex-wrap: wrap; }
     padding: 0.25rem 0.75rem;
 }
 .account button:hover { background: rgba(255, 255, 255, 0.15); opacity: 1; }
+
+/* home page module cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+.card {
+    display: block;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    text-decoration: none;
+}
+.card:hover { border-color: var(--accent); }
+.card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; color: var(--accent); }
+.card p { margin: 0; color: var(--muted); }
+
+/* links that act as buttons: log in, register */
+.button {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+}
+.button:hover { opacity: 0.9; }
+
+/* the second choice next to a main button */
+.button.secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+}
+
+.actions { display: flex; gap: 0.75rem; align-items: center; margin-top: 1rem; }
+
+/* demo shortcuts on the login page */
+.demo-login { margin-top: 2rem; color: var(--muted); }
+.demo-login summary { cursor: pointer; }
+.demo-login a { margin-right: 1rem; }
+
+.account a {
+    border: 1px solid #fff;
+    border-radius: 4px;
+    padding: 0.25rem 0.75rem;
+}
