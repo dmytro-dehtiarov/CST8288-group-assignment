@@ -9,7 +9,7 @@ package cst8288.group1.ckc.transferobjects.equipment;
  *
  * @param hasFault whether a fault was detected
  * @param faultDescription a description of the fault, or {@code null} if none was detected
- * @author caela
+ * @author Andrew Caelan Roberge-Toll
  */
 public record EquipmentFaultRecord (boolean hasFault, String faultDescription){
     

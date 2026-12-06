@@ -10,7 +10,7 @@ import cst8288.group1.ckc.transferobjects.equipment.EquipmentFaultRecord;
 /**
  * Provides equipment diagnostic readings in the application's format.
  *
- * @author caela
+ * @author Andrew Caelan Roberge-Toll
  */
 public interface DiagnosticsSource {
     
