@@ -5,6 +5,8 @@ import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.dataaccess.user.UserDao;
 import cst8288.group1.ckc.transferobjects.enums.Role;
 import cst8288.group1.ckc.transferobjects.user.User;
+
+import java.sql.PseudoColumnUsage;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -52,7 +54,7 @@ public class UserBusinessLogic {
      * @throws ValidationException if input validation or uniqueness checks fail
      * @throws DaoException        if a database access error occurs
      */
-    public User register(String name, String email, String passwordHash, Role role)
+    public User register(String name, String email, String password, Role role)
             throws ValidationException, DaoException {
         if (name == null || name.isBlank()) {
             throw new ValidationException("Name is required");
@@ -67,8 +69,8 @@ public class UserBusinessLogic {
         if (!EMAIL_PATTERN.matcher(normalizedEmail).matches()) {
             throw new ValidationException("Malformed email address");
         }
-        if (passwordHash == null || passwordHash.isBlank()) {
-            throw new ValidationException("Password hash is required");
+        if (password == null || password.isBlank()) {
+            throw new ValidationException("Password is required");
         }
         if (role == null) {
             throw new ValidationException("Role is required");
@@ -77,10 +79,27 @@ public class UserBusinessLogic {
             throw new ValidationException("Email is already in use");
         }
 
+        String passwordHash = PasswordHasher.hash(password);
         User user = userFactory.createUser(role, normalizedName, normalizedEmail, passwordHash);
         int generatedId = userDao.add(user);
         user.setUserId(generatedId);
         return user;
+    }
+
+    /**
+     * Checks an email and a password.
+     *
+     * @param email    the email
+     * @param password the plain password
+     * @return the user, or empty when the email is unknown or the password is wrong
+     * @throws DaoException if reading fails
+     */
+    public Optional<User> authenticate(String email, String password) throws DaoException {
+        if (email == null || email.isBlank() || password == null) {
+            return Optional.empty();
+        }
+        return userDao.findByEmail(email.trim().toLowerCase())
+                .filter(user -> PasswordHasher.verify(password, user.getPasswordHash()));
     }
 
     /**

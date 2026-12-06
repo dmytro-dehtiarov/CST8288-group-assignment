@@ -1,20 +1,19 @@
 package cst8288.group1.ckc.business.user;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.dataaccess.user.UserDao;
 import cst8288.group1.ckc.transferobjects.enums.Role;
 import cst8288.group1.ckc.transferobjects.user.Trainer;
 import cst8288.group1.ckc.transferobjects.user.User;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for {@link UserBusinessLogic} registration validation and lookup.
@@ -39,7 +38,36 @@ class UserBusinessLogicTest {
         assertNotNull(registered.getUserId());
         assertTrue(registered instanceof Trainer);
         assertEquals("alex@ckc.ca", registered.getEmail());
-        assertEquals("hashedPw", registered.getPasswordHash());
+        assertNotEquals("hashedPw", registered.getPasswordHash());
+        assertTrue(PasswordHasher.verify("hashedPw", registered.getPasswordHash()));
+    }
+
+    @Test
+    void authenticateReturnsRegisteredUserForCorrectPassword() throws Exception {
+        User registered = logic.register("Alex Trainer", "alex@ckc.ca", "password", Role.TRAINER);
+
+        assertSame(registered, logic.authenticate("alex@ckc.ca", "password").orElseThrow());
+    }
+
+    @Test
+    void authenticateReturnsEmptyForIncorrectPassword() throws Exception {
+        logic.register("Alex Trainer", "alex@ckc.ca", "password", Role.TRAINER);
+
+        assertTrue(logic.authenticate("alex@ckc.ca", "wrong-password").isEmpty());
+    }
+
+    @Test
+    void authenticateReturnsEmptyForUnknownEmail() throws Exception {
+        logic.register("Alex Trainer", "alex@ckc.ca", "password", Role.TRAINER);
+
+        assertTrue(logic.authenticate("unknown@ckc.ca", "password").isEmpty());
+    }
+
+    @Test
+    void authenticateNormalizesEmailCase() throws Exception {
+        User registered = logic.register("Alex Trainer", "alex@ckc.ca", "password", Role.TRAINER);
+
+        assertSame(registered, logic.authenticate("ALEX@ckc.ca", "password").orElseThrow());
     }
 
     @Test
