@@ -149,7 +149,7 @@ CREATE TABLE maintenance_alerts (
 );
 
 -- ================================================================= sample data
--- password_hash values are placeholders until we pick a hashing method.
+-- password hash was made from password: "password".
 INSERT INTO users (user_id, name, email, password_hash, role) VALUES
     (1, 'Alice Martin',  'alice@ckc.test', '210000:yP79NlWn4rokkoQWbEM5QA==:z2PQLokHodDQOYxB2ce4k1gS3PgNc5PES/X5dE9DWJiBSDOFSHOP7fPsLl+TNmqkAu0o1sbgEjKDH+2ohRB6wA==', 'MEMBER'),
     (2, 'Bob Leroux',    'bob@ckc.test',   '210000:CJzRKAY0LD2Pf+ftkQIqQw==:zT03dq6l4tMJe2pzFLr2RglYN81lwvOh6//EvCDDRQ1jHatIaIFz8DaUSO0Dcqdifwblh/z4kJTwVzJcW7G12w==', 'MEMBER'),
