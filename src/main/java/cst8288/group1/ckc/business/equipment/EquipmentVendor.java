@@ -9,7 +9,7 @@ import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 /**
  * Simulates a vendor sensor by choosing a fault status when it is created.
  *
- * @author caela
+ * @author Andrew Caelan Roberge-Toll
  */
 public class EquipmentVendor {
     
