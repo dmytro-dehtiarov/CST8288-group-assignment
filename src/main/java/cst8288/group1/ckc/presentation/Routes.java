@@ -31,6 +31,9 @@ public final class Routes {
         add("GET", "/login", UserActions::loginPage);
         add("GET", "/dev-login", UserActions::devLogin);
         add("POST", "/logout", UserActions::logout);
+        add("POST", "/login", UserActions::login);
+        add("GET", "/register", UserActions::registerPage);
+        add("POST", "/register", UserActions::register);
         // ---- inventory, everyone donates and uses, staff can see the report
         add("GET", "/inventory", InventoryActions::index);
         add("POST", "/inventory/donate", InventoryActions::donate);

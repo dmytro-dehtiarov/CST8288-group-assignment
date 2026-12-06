@@ -63,4 +63,11 @@ class RoutesTest {
         assertTrue(route.allowed().test(new KitchenTech("Ken", "k@ckc.test", "x")));
         assertFalse(route.allowed().test(new User("Alice", "a@ckc.test", "x", Role.MEMBER)));
     }
+
+    @Test
+    void loginAndRegisterRoutesExist() {
+        assertNotNull(Routes.find("POST", "/login"));
+        assertNotNull(Routes.find("GET", "/register"));
+        assertNotNull(Routes.find("POST", "/register"));
+    }
 }
