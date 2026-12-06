@@ -13,7 +13,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-/** JDBC data access for equipment usage sessions. */
+/** JDBC data access for equipment usage sessions. 
+ *
+ * @author Andrew Caelan Roberge-Toll
+ */
 public class UsageSessionDAOImpl implements UsageSessionDAO {
     private static final String COLUMNS = "session_id, equipment_id, user_id, check_in_at, check_out_at";
 

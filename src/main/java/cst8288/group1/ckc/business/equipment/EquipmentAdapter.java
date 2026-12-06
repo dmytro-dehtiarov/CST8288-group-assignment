@@ -11,7 +11,7 @@ import cst8288.group1.ckc.transferobjects.equipment.EquipmentFaultRecord;
 /**
  * Adapts a simulated vendor sensor to the application's diagnostics interface.
  *
- * @author caela
+ * @author Andrew Caelan Roberge-Toll
  */
 public class EquipmentAdapter implements DiagnosticsSource {
     private EquipmentVendor sensor = null;
