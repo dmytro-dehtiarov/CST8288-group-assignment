@@ -3,6 +3,7 @@ package cst8288.group1.ckc.presentation.training;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
+import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.presentation.FormParams;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
 import cst8288.group1.ckc.transferobjects.training.TrainingSession;
@@ -19,8 +20,6 @@ import java.util.*;
  * @author Dmytro Dehtiarov
  */
 public final class TrainingActions {
-    // TEMPORARY: I use Tara (user 3, TRAINER) until the login filter is in (#12)
-    private static final int DEV_TRAINER_ID = 3;
 
     private TrainingActions() { }
 
@@ -53,6 +52,7 @@ public final class TrainingActions {
      */
     public static String schedule(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             String title = FormParams.requireText(request.getParameter("title"), "Title");
             EquipmentCategory category = FormParams.requireEnum(
@@ -61,7 +61,7 @@ public final class TrainingActions {
                     request.getParameter("scheduledAt"), "Date and time");
             int duration = FormParams.requireInt(request.getParameter("durationMinutes"), "Duration");
 
-            AppServices.TRAINING.schedule(DEV_TRAINER_ID, title, category, scheduledAt, duration);
+            AppServices.TRAINING.schedule(userId, title, category, scheduledAt, duration);
             return "redirect:/app/training?scheduled=1";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
@@ -79,7 +79,8 @@ public final class TrainingActions {
      */
     public static String list(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
-        List<TrainingSession> sessionList = AppServices.TRAINING.getSessionsForTrainer(DEV_TRAINER_ID);
+        int userId = CurrentUser.id(request);
+        List<TrainingSession> sessionList = AppServices.TRAINING.getSessionsForTrainer(userId);
         LocalDateTime now = LocalDateTime.now();
 
         Map<Integer, Integer> attendeeCounts = new HashMap<>();
@@ -111,12 +112,13 @@ public final class TrainingActions {
      */
     public static String recordAttendance(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int trainingId = FormParams.requireInt(request.getParameter("trainingId"), "Training");
             String email = FormParams.requireText(request.getParameter("email"), "Member email");
             User member = AppServices.USERS.findByEmail(email)
                     .orElseThrow(() -> new ValidationException("No member with email " + email));
-            AppServices.TRAINING.recordAttendance(DEV_TRAINER_ID, trainingId, member.getUserId());
+            AppServices.TRAINING.recordAttendance(userId, trainingId, member.getUserId());
             return "redirect:/app/training?recorded=1";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());

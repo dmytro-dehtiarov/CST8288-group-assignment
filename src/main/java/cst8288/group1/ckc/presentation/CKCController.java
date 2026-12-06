@@ -1,6 +1,7 @@
 package cst8288.group1.ckc.presentation;
 
 import cst8288.group1.ckc.dataaccess.DaoException;
+import cst8288.group1.ckc.transferobjects.user.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,15 +36,23 @@ public class CKCController extends HttpServlet {
 
     private void dispatch(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        Action action = Routes.find(req.getMethod(), req.getPathInfo());
-        if (action == null) {
+        Routes.Route route = Routes.find(req.getMethod(), req.getPathInfo());
+        if (route == null) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        // The filter already sent anonymous users to the login page, so a user here is logged in
+        // unless the route is public; public routes use ANY_USER and never read the user
+        User user = CurrentUser.get(req);
+        if (user != null && !route.allowed().test(user)) {
+            resp.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
 
         String result;
         try {
-            result = action.execute(req, resp);
+            result = route.action().execute(req, resp);
         } catch (DaoException e) {
             // Logs real cause
             LOG.log(Level.SEVERE, "Database error on " + req.getMethod() + " " + req.getPathInfo(), e);

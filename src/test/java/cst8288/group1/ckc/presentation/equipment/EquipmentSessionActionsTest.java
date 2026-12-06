@@ -4,17 +4,22 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.business.equipment.EquipmentBusinessLogic;
+import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentCategory;
+import cst8288.group1.ckc.transferobjects.enums.Role;
 import cst8288.group1.ckc.transferobjects.enums.EquipmentStatus;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentDTO;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
 import cst8288.group1.ckc.transferobjects.equipment.UsageSessionDTO;
+import cst8288.group1.ckc.transferobjects.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import java.lang.reflect.Proxy;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import jakarta.servlet.http.HttpSession;
 import org.junit.jupiter.api.Test;
 
 /** Tests equipment session presentation actions with a fake business service.
@@ -114,6 +119,7 @@ class EquipmentSessionActionsTest {
                     switch (method.getName()) {
                         case "getParameter": return params.get((String) args[0]);
                         case "setAttribute": attributes.put((String) args[0], args[1]); return null;
+                        case "getSession": return session();
                         default: throw new UnsupportedOperationException(method.getName());
                     }
                 });
@@ -163,5 +169,15 @@ class EquipmentSessionActionsTest {
                 throw new ValidationException("Active session not found for this user.");
             }
         }
+    }
+
+    // I log in as user 1 because the assertions above expect the actions to pass that id along
+    private static final User TEST_USER = new User(1, "Test Member", "member@test.test", "x", Role.MEMBER, null);
+
+    private static HttpSession session() {
+        return (HttpSession) Proxy.newProxyInstance(HttpSession.class.getClassLoader(),
+                new Class<?>[]{HttpSession.class},
+                (proxy, method, args) -> "getAttribute".equals(method.getName())
+                        && CurrentUser.SESSION_KEY.equals(args[0]) ? TEST_USER : null);
     }
 }

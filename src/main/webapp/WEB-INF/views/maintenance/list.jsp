@@ -81,7 +81,7 @@
                         <button type="submit">Take</button>
                     </form>
                 </c:if>
-                <c:if test="${t.techId == devTechId}">
+                <c:if test="${t.techId == userId}">
                     <form method="post" action="${pageContext.request.contextPath}/app/maintenance/complete">
                         <input type="hidden" name="taskId" value="${t.taskId}">
                         <label>Minutes

@@ -3,17 +3,15 @@ package cst8288.group1.ckc.presentation.maintenance;
 import cst8288.group1.ckc.business.ValidationException;
 import cst8288.group1.ckc.dataaccess.DaoException;
 import cst8288.group1.ckc.presentation.AppServices;
+import cst8288.group1.ckc.presentation.CurrentUser;
 import cst8288.group1.ckc.presentation.FormParams;
-import cst8288.group1.ckc.transferobjects.enums.Role;
 import cst8288.group1.ckc.transferobjects.equipment.EquipmentStatusLineDTO;
-import cst8288.group1.ckc.transferobjects.user.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-import java.util.Optional;
 
 /**
  * Maintenance pages: open alerts and tasks, scheduling, taking and completing tasks, and the
@@ -23,9 +21,6 @@ import java.util.Optional;
  */
 public final class MaintenanceActions {
 
-    // TEMPORARY: I use Ken (user 4, KITCHEN_TECH) until the login filter puts the user in the session (#12)
-    private static final int DEV_TECH_ID = 4;
-
     private MaintenanceActions() { }
 
     /**
@@ -33,7 +28,7 @@ public final class MaintenanceActions {
      *
      * <p>Handles {@code GET /maintenance}. The {@code done} parameter, set by the redirects of the
      * POST actions, lets the view show which change succeeded. The id of the current Kitchen-Tech
-     * is passed as {@code devTechId} so the view knows which tasks they can complete.</p>
+     * is passed as {@code userId} so the view knows which tasks they can complete.</p>
      *
      * @param request  the HTTP request
      * @param response the HTTP response
@@ -42,10 +37,11 @@ public final class MaintenanceActions {
      */
     public static String list(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         request.setAttribute("title", "Maintenance");
         request.setAttribute("alerts", AppServices.MAINTENANCE.getOpenAlerts());
         request.setAttribute("tasks", AppServices.MAINTENANCE.getOpenTasks());
-        request.setAttribute("devTechId", DEV_TECH_ID);
+        request.setAttribute("userId", userId);
         return "maintenance/list";
     }
 
@@ -93,10 +89,11 @@ public final class MaintenanceActions {
      */
     public static String take(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int taskId = FormParams.requireInt(request.getParameter("taskId"), "Task id");
 
-            AppServices.MAINTENANCE.takeTask(taskId, DEV_TECH_ID);
+            AppServices.MAINTENANCE.takeTask(taskId, userId);
             return "redirect:/app/maintenance?done=taken";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
@@ -117,11 +114,12 @@ public final class MaintenanceActions {
      */
     public static String complete(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         try {
             int taskId = FormParams.requireInt(request.getParameter("taskId"), "Task id");
             int minutes = FormParams.requireInt(request.getParameter("minutesLogged"), "Minutes");
 
-            AppServices.MAINTENANCE.completeTask(taskId, DEV_TECH_ID, minutes);
+            AppServices.MAINTENANCE.completeTask(taskId, userId, minutes);
             return "redirect:/app/maintenance?done=completed";
         } catch (ValidationException e) {
             request.setAttribute("error", e.getMessage());
@@ -148,12 +146,9 @@ public final class MaintenanceActions {
      */
     public static String report(HttpServletRequest request, HttpServletResponse response)
             throws DaoException {
+        int userId = CurrentUser.id(request);
         request.setAttribute("title", "Activity report");
-        if (!canSeeReport()) {
-            request.setAttribute("error", "Only Trainers and Kitchen-Techs can see the activity report");
-            return "maintenance/report";
-        }
-
+      
         YearMonth currentMonth = YearMonth.now();
         String inputMonth = request.getParameter("month");
         if (inputMonth != null && !inputMonth.isBlank()) {
@@ -166,7 +161,7 @@ public final class MaintenanceActions {
         }
 
         request.setAttribute("month", currentMonth);
-        request.setAttribute("report", AppServices.MAINTENANCE.getActivityReport(DEV_TECH_ID, currentMonth));
+        request.setAttribute("report", AppServices.MAINTENANCE.getActivityReport(userId, currentMonth));
 
         List<EquipmentStatusLineDTO> equipment;
         try {
@@ -179,23 +174,6 @@ public final class MaintenanceActions {
         request.setAttribute("equipment", equipment);
         request.setAttribute("stock", AppServices.INVENTORY.getInventoryReport());
         return "maintenance/report";
-    }
-
-    /**
-     * Tells whether the viewer may see the activity report: only Trainers and Kitchen-Techs may.
-     *
-     * @return {@code true} if the viewer is a Trainer or a Kitchen-Tech
-     * @throws DaoException if reading the viewer fails
-     */
-    private static boolean canSeeReport() throws DaoException {
-        // TEMPORARY: checks DEV_TECH_ID until the login filter puts the logged-in user in the session (#12)
-        try {
-            Optional<User> viewer = AppServices.USERS.findById(DEV_TECH_ID);
-            return viewer.isPresent()
-                    && (viewer.get().getRole() == Role.TRAINER || viewer.get().getRole() == Role.KITCHEN_TECH);
-        } catch (ValidationException e) {
-            return false;
-        }
     }
 
     /**

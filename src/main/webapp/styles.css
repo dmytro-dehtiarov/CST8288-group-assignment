@@ -81,3 +81,20 @@ button {
     cursor: pointer;
 }
 button:hover { opacity: 0.9; }
+
+/* logged-in user and log out, pushed to the right end of the header */
+header { flex-wrap: wrap; }
+.account {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #fff;
+}
+.account form { display: inline; max-width: none; }
+.account button {
+    background: transparent;
+    border: 1px solid #fff;
+    padding: 0.25rem 0.75rem;
+}
+.account button:hover { background: rgba(255, 255, 255, 0.15); opacity: 1; }
